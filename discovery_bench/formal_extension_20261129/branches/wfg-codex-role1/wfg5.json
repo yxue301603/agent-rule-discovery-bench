@@ -1,0 +1,1 @@
+{"old": "trade[j]/maxT<0.35&&shared[j]/maxS>0.08", "new": "trade[(j+6)%D]/maxT<0.35&&shared[(j+6)%D]/maxS>0.08"}

@@ -1,0 +1,7 @@
+﻿scope,case,public_mean,valid,wins,ties
+original,confirmA,0.5376208194366339,24,3,1
+with_recovery,confirmA,0.5376208194366339,25,3,1
+original,confirmB,0.7153561373777106,24,13,0
+with_recovery,confirmB,0.7153561373777106,25,14,0
+original,confirmC,0.8900497621850629,24,1,0
+with_recovery,confirmC,0.8900497621850629,25,1,0

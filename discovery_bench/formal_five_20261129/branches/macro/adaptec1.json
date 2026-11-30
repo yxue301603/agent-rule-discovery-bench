@@ -1,0 +1,1 @@
+{"old": "f[k++]=Math.abs(dx); f[k++]=Math.abs(dy);", "new": "f[k++]=0; f[k++]=0;"}

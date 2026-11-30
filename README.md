@@ -1,0 +1,47 @@
+# 九项规律发现评测
+
+本仓库保存 2026-11-30 留出复验的冻结协议、原生 CLI 策略、逐步轨迹和成绩。Claude Code、Codex、DSH 各自在纯做题、通用提示、定向提示下独立生成三份策略。每份策略在同一任务的三个实例上运行。定向策略另做同代码反馈消融。
+
+## 查结果
+
+- [逐局结果](discovery_bench/replication_20261130/episodes.csv) 包含 729 个主测位置和 243 个反馈消融位置。按主协议统计时排除 `recovery=True` 的成绩；空成绩表示没有合法终点。
+- [原生分数](discovery_bench/replication_20261130/native_scores.csv) 按任务、CLI、提示和实例列出有效数和中位数。[配对对照](discovery_bench/replication_20261130/comparisons.csv) 单列胜负、缺失和收益。[源码消融](discovery_bench/replication_20261130/source_pairs.csv) 比较完整代码与预先指定的修改。
+- [冻结协议](discovery_bench/replication_20261130/protocol.json) 给出完整提示、模型、预算和判据。[Gset 修订](discovery_bench/replication_20261130/gset_amendment.json) 指定进入主结果的三个诱导子图。存档的父图轨迹仅供检查。
+- [复验报告](discovery_bench/replication_20261130/九项冻结名单与新实例复现.md) 含九项结果与局限。不同任务保留各自的原生单位。
+
+## 离线复算成绩
+
+从仓库根目录进入 `discovery_bench`。以下命令使用 Python 3.11+ 标准库，从存档策略与轨迹重新生成统计表，不调用模型。
+
+```powershell
+cd discovery_bench
+$env:FORMAL_PANEL = 'replication-final'
+python formal_five.py freeze
+python formal_results.py
+python replication_evidence.py
+python formal_pairing.py
+python replication_report.py
+```
+
+Linux 使用 `export FORMAL_PANEL=replication-final`。每个 `runs/<任务>/<CLI>/<提示>/<重复>/` 目录保存策略与逐步观测。发布包保留生成时长与失败标记，省略网关回执与生成失败日志。模型随机性和系统负载会影响重新采样及限时策略的结果。
+
+## 重跑环境或另行采样
+
+1. Windows 本轮使用 Python 3.13。在独立虚拟环境安装 `python -m pip install -r requirements.txt`。BBOB、WFG、IOH 与已附诱导图的 Gset 可以直接评分。
+2. 宏布局先运行 `python ../bbob-api/ext_agentic.py --prepare` 和 `python replication_assets.py`。LCBench 运行 `python prepare_lcbench.py`。MovieLens 从 [GroupLens](https://files.grouplens.org/datasets/movielens/ml-100k.zip) 下载原始压缩包，放到仓库根目录的 `tmp/ml-100k-selection.zip`。各适配器会校验文件。
+3. CompilerGym、BOPTEST 使用 Ubuntu 22.04 x86-64、Python 3.10。独立环境安装 `numpy==1.26.4 mini-racer==0.14.1 llvmlite==0.41.1 fmpy==0.3.20`，从 `discovery_bench` 运行 `python prepare_seven_linux.py`。设置 `LD_LIBRARY_PATH="$PWD/assets/compat/lib/x86_64-linux-gnu:$PWD/assets/compat/usr/lib/x86_64-linux-gnu"` 并导出，再在此环境评分。
+4. 安装相应原生 CLI，使 `claude`、`codex`、`dsh` 位于 PATH，或用 `DISCOVERY_DSH_CLI` 指定 DSH。生成策略时，设置环境变量 `DISCOVERY_API_KEY` 为实验适配器所用 DMX 网关的凭据。离线评分无需密钥。
+
+以下命令在单独目录用 BBOB 的一组演示生成和评分。从 `discovery_bench` 运行，其他组合可通过 `--tasks`、`--models`、`--arms` 和 `--draws` 选择。评分器默认复用已落盘的轨迹。要核对已有记录的动作与终点，使用 `audit`。
+
+```powershell
+$env:FORMAL_PANEL = 'replication-final'
+$env:FORMAL_REPLICATION_OUT = Join-Path (Get-Location) '../scratch/fresh'
+New-Item -ItemType Directory -Force $env:FORMAL_REPLICATION_OUT | Out-Null
+Copy-Item replication_20261130/gset_amendment.json $env:FORMAL_REPLICATION_OUT
+Copy-Item replication_20261130/graphs $env:FORMAL_REPLICATION_OUT -Recurse
+python formal_five.py freeze
+python formal_five.py generate --tasks bbob --models codex --arms targeted --draws 1
+python formal_five.py evaluate --tasks bbob --models codex --arms targeted --draws 1
+python formal_five.py audit --tasks bbob --models codex --arms targeted --draws 1
+```

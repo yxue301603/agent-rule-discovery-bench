@@ -1,0 +1,10 @@
+__pycache__/
+.venv*/
+.env
+api/
+tmp/
+scratch/
+discovery_bench/assets/
+discovery_bench/downloads/
+bbob-api/outputs/
+*.npy

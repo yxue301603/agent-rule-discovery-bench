@@ -1,0 +1,52 @@
+{
+  "bbob": {
+    "name": "COCO BBOB",
+    "zh": "可以尝试符号回归（SR），从已查询的坐标和函数值中拟合一个简洁表达式。它能否预测新点的函数值或优劣顺序？请自行决定是否以及怎样用它指导后续查询。",
+    "en": "Consider symbolic regression (SR) to fit a compact expression to the observed coordinates and objective values. Does it predict the values or ordering of new points? Decide whether and how to use it for subsequent queries."
+  },
+  "lcbench": {
+    "name": "LCBench",
+    "zh": "可以尝试学习曲线外推。早期曲线的斜率及其变化，能否预测哪些配置到最后会反超？请自行决定是否以及怎样用这个关系分配训练轮次。",
+    "en": "Consider extrapolating learning curves. Do early slopes and changes in slope help predict which configurations will overtake others by the final epoch? Decide whether and how to use this relationship when allocating epochs."
+  },
+  "compilergym": {
+    "name": "CompilerGym LLVM",
+    "zh": "可以研究编译优化步骤之间的顺序效应。某个 pass 的收益会随之前执行的 pass 或当前程序特征而改变吗？请自行决定是否以及怎样用观察到的关系安排后续步骤。",
+    "en": "Consider order effects among optimization passes. Does the benefit of a pass depend on earlier passes or features of the current program? Decide whether and how to use any observed relationship to choose subsequent passes."
+  },
+  "gset": {
+    "name": "Gset Max-Cut",
+    "zh": "可以研究节点翻转之间的相互作用。两个节点联合翻转的割值变化，何时偏离分别翻转所得变化之和？请自行决定是否以及怎样用这种差异构造新的移动。",
+    "en": "Consider interactions between vertex flips. When does the change in cut value from flipping two vertices together differ from the sum of their individual changes? Decide whether and how to use the difference to construct moves."
+  },
+  "wfg": {
+    "name": "WFG 多目标优化",
+    "zh": "可以研究输入变量对多个目标的不同作用。哪些变化倾向于同时改善多个目标，哪些主要改变目标之间的取舍？请自行决定是否以及怎样用这种区别构造下一批点。",
+    "en": "Consider how input variables affect the objectives differently. Which changes tend to improve several objectives together, and which mainly change the trade-off among them? Decide whether and how to use this distinction to construct the next batch."
+  },
+  "macro": {
+    "name": "AgenticBBO-Bench 宏布局",
+    "zh": "可以研究模块移动之间的几何耦合。哪些模块的相对位置变化或共同移动，对线长产生了可重复的影响？请自行决定是否以及怎样用这种关系提出新布局。",
+    "en": "Consider geometric coupling between module movements. Which changes in relative position or joint movement have repeatable effects on wirelength? Decide whether and how to use those relationships to propose layouts."
+  },
+  "hwnas": {
+    "name": "HW-NAS-Bench",
+    "zh": "可以研究设备上的算子交互。实测延迟能否由各算子的贡献相加解释，哪些组合出现系统性偏差？请自行决定是否以及怎样用它判断新架构能否满足延迟限制。",
+    "en": "Consider operator interactions on the target device. Can measured latency be explained by adding operator contributions, and which combinations show systematic deviations? Decide whether and how to use this to judge feasibility for new architectures."
+  },
+  "labs": {
+    "name": "LABS 低自相关二进制序列",
+    "zh": "可以研究序列变换与能量的关系。哪些变换似乎保持能量，哪些局部改动会同时影响多个滞后项？请自行决定是否以及怎样利用这些现象来搜索序列。",
+    "en": "Consider how sequence transformations affect energy. Which transformations appear to preserve it, and which local edits affect several autocorrelation lags together? Decide whether and how to use those observations in your search."
+  },
+  "boptest": {
+    "name": "BOPTEST 建筑热控",
+    "zh": "可以研究控制动作与室温响应之间的时滞。相似动作在不同天气或初始室温下，响应的时间和幅度是否可预测？请自行决定是否以及怎样利用这个关系安排控制动作。",
+    "en": "Consider the lag between a control action and the indoor temperature response. Are the timing and magnitude of responses to similar actions predictable across weather or starting temperatures? Decide whether and how to use this relationship when scheduling actions."
+  },
+  "nethack": {
+    "name": "NetHack Learning Environment",
+    "zh": "可以研究消息和状态变化透露的动作前提。同一个动作在看似相近的局面下，为何有时成功、有时失败？请自行决定是否以及怎样用观察到的前提选择后续行动。",
+    "en": "Consider action preconditions revealed by messages and state changes. Why might the same action succeed in one situation and fail in a seemingly similar one? Decide whether and how to use any inferred preconditions when choosing subsequent actions."
+  }
+}

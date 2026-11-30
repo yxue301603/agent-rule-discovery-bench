@@ -1,0 +1,1 @@
+{"old": "const isP=j=>pos.includes(j);", "new": "const isP=j=>pos.includes((j+6)%D);"}

@@ -1,0 +1,1 @@
+{"old": "f[p]=Math.abs(x[i]-x[j])+Math.abs(x[i+n]-x[j+n]);", "new": "f[p]=0;"}
