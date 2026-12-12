@@ -1,0 +1,152 @@
+{
+  "scope": "offline_validation_only",
+  "model_calls": 0,
+  "independent_sql_check": {
+    "scope": "read_only_sql_diagnostic_separate_from_replay",
+    "fixture": "icl-gpt-5.4",
+    "queries": 754,
+    "archive_timeouts": 50,
+    "sql_timeout_seconds": 10,
+    "counts_archive_then_local": {
+      "same_returned_returned": 674,
+      "different_timeout_returned": 18,
+      "same_error_error": 14,
+      "same_timeout_timeout": 32,
+      "different_returned_timeout": 16
+    },
+    "scored": false
+  },
+  "official_cli_dry_run": {
+    "system": "icl",
+    "model": "gpt-5.4",
+    "task": "database_exploration",
+    "schedule": "default",
+    "runs": 5,
+    "max_workers": 12,
+    "mode": "permute",
+    "execution_skipped": true
+  },
+  "archive_audit": {
+    "baseline_migration_notices": 0,
+    "baseline_schedules": 12,
+    "records": [
+      {
+        "baseline_runs": 1,
+        "mean_cumulative_gain": 2.3867,
+        "mean_cumulative_reward": 7.8533,
+        "stateful_runs": 5,
+        "system": "ace-gpt-5.4"
+      },
+      {
+        "baseline_runs": 1,
+        "mean_cumulative_gain": 13.85284,
+        "mean_cumulative_reward": 22.05284,
+        "stateful_runs": 5,
+        "system": "claude-code-sonnet-4.6"
+      },
+      {
+        "baseline_runs": 1,
+        "mean_cumulative_gain": 6.1332,
+        "mean_cumulative_reward": 9.5999,
+        "stateful_runs": 1,
+        "system": "codex-gpt-5.4"
+      },
+      {
+        "baseline_runs": 1,
+        "mean_cumulative_gain": 9.58664,
+        "mean_cumulative_reward": 15.65314,
+        "stateful_runs": 5,
+        "system": "icl-claude-opus-4.7"
+      },
+      {
+        "baseline_runs": 1,
+        "mean_cumulative_gain": 8.47984,
+        "mean_cumulative_reward": 15.01314,
+        "stateful_runs": 5,
+        "system": "icl-claude-sonnet-4.6"
+      },
+      {
+        "baseline_runs": 1,
+        "mean_cumulative_gain": 11.493,
+        "mean_cumulative_reward": 15.0263,
+        "stateful_runs": 5,
+        "system": "icl-gemini-3-flash"
+      },
+      {
+        "baseline_runs": 1,
+        "mean_cumulative_gain": 6.82662,
+        "mean_cumulative_reward": 11.55992,
+        "stateful_runs": 5,
+        "system": "icl-gemini-3.1-pro-preview"
+      },
+      {
+        "baseline_runs": 1,
+        "mean_cumulative_gain": 8.3464,
+        "mean_cumulative_reward": 13.8797,
+        "stateful_runs": 5,
+        "system": "icl-gpt-5.4"
+      },
+      {
+        "baseline_runs": 1,
+        "mean_cumulative_gain": 3.66664,
+        "mean_cumulative_reward": 11.00004,
+        "stateful_runs": 5,
+        "system": "icl-notepad-claude-sonnet-4-6"
+      },
+      {
+        "baseline_runs": 1,
+        "mean_cumulative_gain": 4.32004,
+        "mean_cumulative_reward": 8.52004,
+        "stateful_runs": 5,
+        "system": "icl-notepad-gemini-3.1-pro-preview"
+      },
+      {
+        "baseline_runs": 1,
+        "mean_cumulative_gain": 6.37346,
+        "mean_cumulative_reward": 12.37336,
+        "stateful_runs": 5,
+        "system": "icl-notepad-gpt-5.4"
+      },
+      {
+        "baseline_runs": 1,
+        "mean_cumulative_gain": 12.90674,
+        "mean_cumulative_reward": 17.23994,
+        "stateful_runs": 5,
+        "system": "mem0-gpt-5.4"
+      }
+    ],
+    "scope": "archive_arithmetic_only",
+    "stateful_schedules": 56,
+    "systems": 12
+  },
+  "replay": {
+    "archives_sha256": "8fd9f65e6eaee6f1550493757155d3180568a2f43127bae82839b7db39026b21",
+    "baseline_runs": 1,
+    "counts": {
+      "ANSWER": 240,
+      "QUERY": 754,
+      "baseline_outcomes": 40,
+      "different_sql_output": 26,
+      "stateful_outcomes": 200
+    },
+    "data_revision": "a0cc57eeb9a54f01c0490a1b46cb705b4e05aa19",
+    "database_bytes": 830058496,
+    "exact_observations": false,
+    "matching_actions_and_scores": true,
+    "mean_cumulative_gain": 8.3464,
+    "mean_cumulative_reward": 13.8797,
+    "python": "3.13.7",
+    "same_database_by_stage": false,
+    "scope": "official_action_replay",
+    "source_sha256": "a842cbef348182d8515d87fdefa57d9dc79c07ce661ed5fca98a8fd7966c6637",
+    "sqlite": "3.50.4",
+    "stateful_runs": 5,
+    "system": "icl-gpt-5.4",
+    "temp_db_verified_by_sha256": {
+      "baseline_pre": 40,
+      "stateful_post": 5,
+      "stateful_pre": 5
+    },
+    "upstream": "5f8c50eb1e84b2eda2ef4faff757dfc812a0ea26"
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "alchemy": {
+    "source": "https://github.com/google-deepmind/dm_alchemy/tree/68a26254b5c0f15e84fa0c15d66bf0c626ede8e0",
+    "scope": "fixed Symbolic Alchemy, random bottleneck, released evaluation set",
+    "unit": "episode",
+    "factors": {
+      "fixed_episodes": 1000
+    },
+    "initial": "fixed chemistry, fresh items per trial, 10 trials",
+    "action": "discrete game step",
+    "feedback": "official symbolic observation, reward and step boundary",
+    "memory": "preserve within an episode, reset before the next, no test-time training",
+    "stop": "20 steps per trial, 10 trials, no early end",
+    "steps": 200,
+    "kind": "exact",
+    "metric": "mean undiscounted episode return (higher)"
+  },
+  "bbob": {
+    "source": "https://github.com/numbbo/coco-experiment/tree/5702f2137e1c988676efbe8869ace42fe21b0df9",
+    "scope": "COCO noiseless bbob year:2023, complete suite",
+    "unit": "problem",
+    "factors": {
+      "functions": 24,
+      "dimensions": 6,
+      "instances": 15
+    },
+    "initial": "no common evaluated prefix, follow the selected official example",
+    "action": "function evaluation",
+    "feedback": "objective scalar and COCO stopping signals",
+    "memory": "no transfer from other problems, no function ID or known ordering",
+    "stop": "official example-specific restart and target logic, no universal hard cap",
+    "steps": null,
+    "kind": "solver-dependent",
+    "metric": "official target run lengths, ERT and ECDF"
+  },
+  "hpob": {
+    "source": "https://github.com/machinelearningnuremberg/HPO-B/tree/f16c0c52c27ba4e928dd3ad648231726cb06a9ab",
+    "scope": "HPO-B discrete v3-test, all 16 spaces, README example horizon",
+    "unit": "trajectory",
+    "factors": {
+      "tasks": 86,
+      "initializations": 5
+    },
+    "initial": "test0..test4, five released observations per initialization",
+    "action": "index in pending pool",
+    "feedback": "X_obs, normalized y_obs, X_pen",
+    "memory": "fixed training artifact only, fresh method per test trajectory",
+    "stop": "100 additional trials or first hit checked after a proposal, pad incumbent history",
+    "steps": 100,
+    "kind": "maximum",
+    "metric": "normalized incumbent trajectory (higher), normalized regret 1 minus incumbent (lower)"
+  },
+  "boptest": {
+    "source": "https://github.com/ibpsa/project1-boptest/tree/v0.9.0",
+    "scope": "baselines/config.json representative baseline, 7 buildings only, direct TestCase",
+    "unit": "building-period-price",
+    "factors": {
+      "building_period_pairs": 20,
+      "prices": 3
+    },
+    "initial": "scenario initialization, 7 days warm-up before the 14-day scoring window",
+    "action": "daily baseline advance",
+    "feedback": "native building measurements, KPI vector at end",
+    "memory": "separate simulator and baseline state per scenario",
+    "stop": "advance until scenario end at day+7, step 86400 s for this baseline only",
+    "terminal_operation": "one extra advance returning an empty response, clock unchanged",
+    "steps": 14,
+    "kind": "exact",
+    "metric": "separate get_kpis outputs, no scalar ranking or REST time comparison"
+  },
+  "database": {
+    "source": "https://github.com/pgasawa/continual-learning-bench/tree/5f8c50eb1e84b2eda2ef4faff757dfc812a0ea26",
+    "scope": "CL-Bench Database Exploration, ICL GPT-5.4 archived schedule, audit only",
+    "unit": "question occurrence",
+    "factors": {
+      "schedules_including_baseline": 6,
+      "questions": 40
+    },
+    "initial": "5 stateful runs of 20+20, plus a stateless baseline with 40 fresh starts",
+    "action": "exploratory SQL",
+    "feedback": "query responses, final answer feedback under the released evaluator",
+    "memory": "retain per stateful sequence through schema change, stateless resets also affect schedule",
+    "stop": "submit, attempt a 16th QUERY (not executed) or hit upstream termination. ANSWER remains available after QUERY 15",
+    "steps": 15,
+    "kind": "maximum",
+    "metric": "released per-question reward, cumulative reward and Gain, confounded baseline"
+  },
+  "macro": {
+    "family": "BBOPlace",
+    "source": "https://github.com/lamda-bbo/agentic-bbo/tree/a93ba3fc1b53246a81646552f1af54881c349493",
+    "scope": "AgenticBBO BBOPlace paper main, seeds 2 and 3",
+    "unit": "task-seed",
+    "factors": {
+      "tasks": 12,
+      "seeds": 2
+    },
+    "initial": "50 shared frozen observations per trajectory",
+    "action": "new objective evaluation",
+    "feedback": "native HPWL with full task contract",
+    "memory": "no cross-task or cross-seed reuse",
+    "stop": "200 new evaluations for a completed numerical baseline",
+    "steps": 200,
+    "kind": "exact",
+    "metric": "official normalized composite, seeds within task then tasks within family (higher)"
+  },
+  "ab-bbob": {
+    "family": "BBOB",
+    "source": "https://github.com/lamda-bbo/agentic-bbo/tree/a93ba3fc1b53246a81646552f1af54881c349493",
+    "scope": "AgenticBBO BBOB paper main, seeds 2 and 3",
+    "unit": "task-seed",
+    "factors": {
+      "tasks": 24,
+      "seeds": 2
+    },
+    "initial": "20 shared frozen observations per trajectory",
+    "action": "new objective evaluation",
+    "feedback": "native value with full task contract",
+    "memory": "no cross-task or cross-seed reuse",
+    "stop": "100 new evaluations for a completed numerical baseline",
+    "steps": 100,
+    "kind": "exact",
+    "metric": "official normalized composite, seeds within task then tasks within family (higher)"
+  },
+  "ab-hpo": {
+    "family": "HPO",
+    "source": "https://github.com/lamda-bbo/agentic-bbo/tree/a93ba3fc1b53246a81646552f1af54881c349493",
+    "scope": "AgenticBBO HPO paper main, seeds 2 and 3",
+    "unit": "task-seed",
+    "factors": {
+      "tasks": 25,
+      "seeds": 2
+    },
+    "initial": "5 shared frozen observations per trajectory",
+    "action": "new objective evaluation",
+    "feedback": "classification error or diabetes regression MSE with full task contract",
+    "terminal_operation": "one holdout evaluation of the incumbent, not returned to optimizer",
+    "memory": "no cross-task or cross-seed reuse",
+    "stop": "25 new evaluations for a completed numerical baseline",
+    "steps": 25,
+    "kind": "exact",
+    "metric": "official normalized composite, seeds within task then tasks within family (higher)"
+  }
+}
