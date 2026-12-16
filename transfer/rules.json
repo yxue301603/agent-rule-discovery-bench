@@ -1,0 +1,53 @@
+{
+  "version": "AC",
+  "train": [
+    "fit",
+    "dev"
+  ],
+  "non_overlapping_roles": [
+    "fit",
+    "dev",
+    "test"
+  ],
+  "no_model_calls_in_this_package": true,
+  "development": {
+    "fit": "C records initial hypotheses before access. Fit exploration and revisions allowed.",
+    "dev": "C may request matched validation feedback (native metrics only). Log predictions before and observations after. NAB calibration on Dev only for both arms.",
+    "test": "Lock final programs, notes and NAB thresholds before Test. No updates between tasks."
+  },
+  "arms": {
+    "A": "independent fresh session",
+    "C": "new session with a reviewed training note only"
+  },
+  "model_reference": "Previous project labels, not verified provider availability",
+  "repeats_per_cli": 3,
+  "source_of_limits": {
+    "bbob": "user-approved 100 * dimension including evaluations at repeated or final points",
+    "macro": "AgenticBBO main 50+200, seeds 2 and 3",
+    "hpob": "discrete v3 5+up to 100 on test, per upstream example",
+    "pbo": "IOH 2019 table of 23 objectives, one run per instance",
+    "alchemy": "10 trials x 20 actions",
+    "boptest": "v0.9.0 baseline config daily, 14 steps plus terminal probe",
+    "nab": "one sequential pass per stream; dev-only calibration",
+    "aslib": "SAT12-INDU 1200s solver cutoff (not a language model timeout)",
+    "movielens": "ML100K u1-u5 fixed outer folds",
+    "m4": "native 6/8/18/13/14/48-step last horizon"
+  },
+  "primary_comparison": "Paired C vs A. Includes additional training resources.",
+  "diagnostics": [
+    "initial vs final hypotheses",
+    "predicted vs observed Dev feedback",
+    "note vs code vs actions and scores"
+  ],
+  "max_note_characters": null,
+  "model_wall_clock_limit": null,
+  "agent_test_api_calls": 0,
+  "release_status": "Offline only. Training limits and stopping rules pending approval.",
+  "old_prompt_arms_enabled": false,
+  "training_budget": {
+    "total": null,
+    "dev_submissions": null,
+    "stopping_rule": null,
+    "best_version_selection": null
+  }
+}

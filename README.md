@@ -1,4 +1,14 @@
-# 九项规律发现评测
+# Agent 规律发现评测
+
+**[当前协议 · 十项任务与 A/C 两组对照](transfer/README.md)**
+
+A 独立解题。C 在 Fit 上探索，按需提交 Dev，根据反馈修正假设，只把一份文字摘要传给新会话。两组锁定程序后，在相同 Test 起点和预算下配对评分。共 207 对、414 份正式程序，均为计划数。
+
+- [十项任务、划分与预算依据](transfer/tasks.md) · [会话正文](transfer/prompts.md) · [任务清单](transfer/jobs.csv) · [经验传递与相关工作](transfer/README.md#经验怎样传到新题)
+- 从仓库根目录运行 `python -B -m transfer.protocol check`，再运行 `python -B -m unittest discover -s transfer -t .`。使用 Python 3.11 及以上，无需密钥。
+- 当前提供离线流程和接口复核。训练资源与停止规则待定。下方历史成绩不能当作两组实验结果。
+
+## 历史复验与原版运行入口
 
 **[原版评测协议与运行入口](protocols/README.md)** 包含六条路线、两个同论文备选入口、上游版本、分任务运行与核验命令。下文记录历史留出复验，二者的任务范围和评分口径分别保留。
 
