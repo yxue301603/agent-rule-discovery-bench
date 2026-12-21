@@ -1,0 +1,30 @@
+{
+  "by_part": {
+    "dev": {
+      "budget_sum": 298172600,
+      "instances": 352
+    },
+    "fit": {
+      "budget_sum": 298172600,
+      "instances": 352
+    },
+    "test": {
+      "budget_sum": 260901025,
+      "instances": 308
+    }
+  },
+  "fresh_test_queries": 0,
+  "one_max_length_16_zero_input": {
+    "1": {
+      "internal": 0.0,
+      "returned": 0.0
+    },
+    "55": {
+      "internal": 0.0,
+      "returned": 205.15345465631844
+    }
+  },
+  "package": "0.4.2",
+  "scope": "Multi-instance panel only. No algorithm run or choice of targets. Never compare a raw target to a transformed score.",
+  "task": "pbo"
+}

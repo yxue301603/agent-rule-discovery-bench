@@ -1,0 +1,7 @@
+# CPython 3.13.7. For host checks of ASlib, M4, PBO and the small in-process
+# placement backend. Separate from AgenticBBO's complete upstream uv environment.
+numpy==2.3.5
+scipy==1.16.3
+PyYAML==6.0.3
+ioh==0.4.2
+matplotlib==3.10.8

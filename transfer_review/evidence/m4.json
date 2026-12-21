@@ -1,0 +1,79 @@
+{
+  "by_frequency": {
+    "Daily": {
+      "dev_inf_terms": 11,
+      "dev_nan_terms": 3,
+      "dev_scale_zero": 1,
+      "forecast_points": 59178,
+      "max_abs_difference_vs_original_forecast": 4.499999704421498e-06,
+      "series": 4227,
+      "test_scale_zero": 0,
+      "unequal_after_10_significant_digits": 28,
+      "unequal_as_floats": 2422
+    },
+    "Hourly": {
+      "dev_inf_terms": 0,
+      "dev_nan_terms": 0,
+      "dev_scale_zero": 0,
+      "forecast_points": 19872,
+      "max_abs_difference_vs_original_forecast": 4.986906424164772e-05,
+      "series": 414,
+      "test_scale_zero": 0,
+      "unequal_after_10_significant_digits": 0,
+      "unequal_as_floats": 19054
+    },
+    "Monthly": {
+      "dev_inf_terms": 0,
+      "dev_nan_terms": 0,
+      "dev_scale_zero": 0,
+      "forecast_points": 864000,
+      "max_abs_difference_vs_original_forecast": 4.999999873689376e-06,
+      "series": 48000,
+      "test_scale_zero": 0,
+      "unequal_after_10_significant_digits": 46,
+      "unequal_as_floats": 552933
+    },
+    "Quarterly": {
+      "dev_inf_terms": 8,
+      "dev_nan_terms": 0,
+      "dev_scale_zero": 1,
+      "forecast_points": 192000,
+      "max_abs_difference_vs_original_forecast": 5.000001692678779e-06,
+      "series": 24000,
+      "test_scale_zero": 0,
+      "unequal_after_10_significant_digits": 84,
+      "unequal_as_floats": 126906
+    },
+    "Weekly": {
+      "dev_inf_terms": 0,
+      "dev_nan_terms": 0,
+      "dev_scale_zero": 0,
+      "forecast_points": 4667,
+      "max_abs_difference_vs_original_forecast": 0.0,
+      "series": 359,
+      "test_scale_zero": 0,
+      "unequal_after_10_significant_digits": 0,
+      "unequal_as_floats": 0
+    },
+    "Yearly": {
+      "dev_inf_terms": 9,
+      "dev_nan_terms": 3,
+      "dev_scale_zero": 2,
+      "forecast_points": 138000,
+      "max_abs_difference_vs_original_forecast": 5.000001692678779e-06,
+      "series": 23000,
+      "test_scale_zero": 0,
+      "unequal_after_10_significant_digits": 204,
+      "unequal_as_floats": 6084
+    }
+  },
+  "comparison": "Full histories vs published Naive2. Ten significant digits is a diagnostic, not a matching criterion.",
+  "dev_MASE": null,
+  "dev_OWA": null,
+  "dev_naive2_smape_check_only": 13.647035909199186,
+  "dev_series": 100000,
+  "official_test_targets_opened": false,
+  "reason": "Original MASE denominator may be zero after shifting the origin. No imputation or new Dev score policy.",
+  "reference_sha256": "f9610c625d6dee654ec458dcd07fb39373d065efc33b4f17d94c50b2aef00ef9",
+  "task": "m4"
+}

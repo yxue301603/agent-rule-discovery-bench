@@ -1,0 +1,164 @@
+[
+  {
+    "id": "final_inclusion",
+    "section": "任务和划分",
+    "title": "首轮保留哪些任务",
+    "hint": "首轮是否保留全部十项，明确 MovieLens 的去留和筛选依据。删减须在看新成绩前完成。"
+  },
+  {
+    "id": "aslib_outer",
+    "section": "任务和划分",
+    "title": "ASlib 采用哪个原生外折",
+    "hint": "若保留，给出 1 至 10 的折号或事先确定的选择方法。不得按留出成绩选。"
+  },
+  {
+    "id": "movielens_outer",
+    "section": "任务和划分",
+    "title": "MovieLens 采用哪个原生外折",
+    "hint": "若保留，给出 u1 至 u5 的折号或事先确定的选择方法。"
+  },
+  {
+    "id": "scope_of_transfer_claims",
+    "section": "任务和划分",
+    "title": "各项要支持哪种迁移结论",
+    "hint": "按任务约定留出对象、可支持的结论和不可支持的外推。Alchemy 区分仅药效与药效加价值，PBO 区分函数与变换。"
+  },
+  {
+    "id": "active_views",
+    "section": "主要比较和运行方式",
+    "title": "哪些条件实际参加比较",
+    "hint": "独立解题、全部可传经验、只带规律、其余经验但去掉规律均为候选。"
+  },
+  {
+    "id": "primary_contrast",
+    "section": "主要比较和运行方式",
+    "title": "哪个比较回答主问题",
+    "hint": "总收益、规律单独能否起作用、保留其他流程后规律的附加价值，需要不同的配对。"
+  },
+  {
+    "id": "dev_state_and_inheritance",
+    "section": "主要比较和运行方式",
+    "title": "Dev 使用哪个会话和哪些产物",
+    "hint": "明确训练端继续或重开、验证程序和会话如何初始化、每次能带入和带回的内容。"
+  },
+  {
+    "id": "test_state_and_inheritance",
+    "section": "主要比较和运行方式",
+    "title": "Test 如何初始化和重置",
+    "hint": "明确新会话、完整状态或筛选后的产物。说明题内允许保留多久，跨题如何清空。"
+  },
+  {
+    "id": "fit_schedule_and_merge",
+    "section": "主要比较和运行方式",
+    "title": "Fit 如何发题及汇总",
+    "hint": "一个 Agent 顺序做题，或多个独立会话并行。给出顺序、共享边界、合并权限和开销。"
+  },
+  {
+    "id": "accounting_for_shared_training",
+    "section": "主要比较和运行方式",
+    "title": "是否共用同一份训练快照",
+    "hint": "比较删除规律的效果时是否从同一快照分叉，分叉前后的训练开销怎么记。"
+  },
+  {
+    "id": "eligible_artifact_forms_and_review",
+    "section": "主要比较和运行方式",
+    "title": "什么可以跨会话继承",
+    "hint": "明确代码、参数、求解器、记忆、Skill 的审查方式，依赖混合、无规律或无法拆开时怎么办。"
+  },
+  {
+    "id": "formal_test_agent_or_frozen_program",
+    "section": "主要比较和运行方式",
+    "title": "正式 Test 中由谁决策",
+    "hint": "测试前生成冻结程序，或允许模型在线参与。后者的可见状态、查询和计费需另核。"
+  },
+  {
+    "id": "fit_answer_access_per_task",
+    "section": "答案、反馈和原版例外",
+    "title": "逐项规定 Fit 能看什么",
+    "hint": "分别核对题内观测、监督标签、参考最优值和内部机制的访问权。BOPTEST 明确首次控制前能否获得测量和使用何种接口。"
+  },
+  {
+    "id": "dev_disclosure_per_task",
+    "section": "答案、反馈和原版例外",
+    "title": "逐项规定 Dev 回传什么",
+    "hint": "逐项记录信息、粒度、时点、失败回执和可重复性。覆盖 NAB 固定阈值无返回行、PBO 目标及内外分数尺度。"
+  },
+  {
+    "id": "hpob_dev_and_constant_labels",
+    "section": "答案、反馈和原版例外",
+    "title": "HPO-B 如何验证",
+    "hint": "区分原生验证表和为 Dev 改造 Test 接口。如何传回验证信息、怎样处理恒定表须确认。"
+  },
+  {
+    "id": "m4_dev_reference_and_zero_denominator",
+    "section": "答案、反馈和原版例外",
+    "title": "M4 的 Dev 参照怎样得到",
+    "hint": "原始训练截短后有 4 条零尺度。需审查参照实现、指标范围及退化情况，保留原 Test 评分。"
+  },
+  {
+    "id": "aslib_features_and_cost_handling",
+    "section": "答案、反馈和原版例外",
+    "title": "ASlib 的特征和费用采用哪个原版口径",
+    "hint": "约定选择或调度、预解、步骤依赖、崩溃、未知代价、无成功记录、场景评测器版本及超时处理。"
+  },
+  {
+    "id": "fit_resources",
+    "section": "训练开销和冻结规则",
+    "title": "训练侧可用哪些资源",
+    "hint": "按 Agent、重复、任务记账。区分环境操作、模型调用、输入输出和墙钟时间。"
+  },
+  {
+    "id": "dev_submissions",
+    "section": "训练开销和冻结规则",
+    "title": "Dev 可用几次，按什么计",
+    "hint": "说明失败、部分提交和重试是否计入。空白不代表无限。"
+  },
+  {
+    "id": "stopping_rule",
+    "section": "训练开销和冻结规则",
+    "title": "训练何时结束",
+    "hint": "明确停止条件、服务故障和超出资源时的处理，不影响原任务原生停止。"
+  },
+  {
+    "id": "selection_rule",
+    "section": "训练开销和冻结规则",
+    "title": "冻结哪个版本",
+    "hint": "训练终稿还是基于已批准的 Dev 规则选择，如何处理平局和失效版本。"
+  },
+  {
+    "id": "claude",
+    "section": "真实模型标识",
+    "title": "Claude Code 的实际模型 ID",
+    "hint": "核对 CLI 版本、服务商模型 ID 和实际回执。不得填写密钥。"
+  },
+  {
+    "id": "codex",
+    "section": "真实模型标识",
+    "title": "Codex CLI 的实际模型 ID",
+    "hint": "核验 CLI 版本、服务商可解析标识、实际应答型号、是否存在别名或回退。仅有口头版本号不足以确认。"
+  },
+  {
+    "id": "dsh",
+    "section": "真实模型标识",
+    "title": "DSH 的实际模型 ID",
+    "hint": "核对入口、版本、模型 ID 与实际回执。不得填写密钥。"
+  },
+  {
+    "id": "task_prompt_and_delivery",
+    "section": "测前复核记录",
+    "title": "提示和发题流程复核",
+    "hint": "确认各条件接到同一任务、原生接口和预算，记录已审版本与尚需修改处。"
+  },
+  {
+    "id": "isolation_and_preflight",
+    "section": "测前复核记录",
+    "title": "隔离和评分验收记录",
+    "hint": "核查新会话、数据挂载、测试泄漏、离线评分、原生预算、执行失败与回放证据。"
+  },
+  {
+    "id": "owner_signoff",
+    "section": "测前复核记录",
+    "title": "负责人复核意见",
+    "hint": "记录对应版本、日期、明确同意的范围与未决例外。填写本表不代表已授权运行。"
+  }
+]

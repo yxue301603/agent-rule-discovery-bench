@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>十项任务的复现核查与小实验</title>
+<style>
+:root{--ink:#202631;--sub:#556170;--dim:#738091;--border:#dbe1e8;--surf:#f5f7fa;--raised:#fff;--accent:#1479bd;--gain:#208254;--warn:#ac6318;--bad:#b43c36;--bg:#f4f6f8;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.75;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}body{max-width:1020px;margin:auto;padding:32px 36px 72px}main{min-width:0}h1{font-size:1.9rem;line-height:1.4;margin:18px 0 12px;letter-spacing:-.03em}h2{font-size:1.3rem;margin:42px 0 16px;border-bottom:1px solid var(--border);padding-bottom:9px;scroll-margin-top:20px}h3{font-size:1.08rem;margin:28px 0 12px;scroll-margin-top:20px}p{margin:0 0 14px}a{color:var(--accent);text-underline-offset:3px}img{max-width:100%;height:auto}li{margin:4px 0}code{font-family:Consolas,monospace;font-size:.88em;background:#e9edf3;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}pre{background:#18202d;color:#e6edf5;padding:20px;border-radius:9px;overflow:auto;line-height:1.65}pre code{padding:0;background:none;color:inherit;white-space:pre;overflow-wrap:normal}blockquote{margin:18px 0;padding:12px 18px;border-left:3px solid var(--border);color:var(--sub)}blockquote p:last-child{margin-bottom:0}hr{border:0;border-top:1px solid var(--border);margin:32px 0}
+.topline{display:flex;justify-content:space-between;gap:16px;align-items:center;font-size:.8rem;color:var(--dim);letter-spacing:.06em}.download{border:1px solid var(--border);border-radius:6px;padding:5px 10px;text-decoration:none;background:white;white-space:nowrap}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0;border:1px solid var(--border);border-radius:12px;background:var(--raised);margin:22px 0 28px;overflow:hidden}.metric{padding:20px 22px;border-right:1px solid var(--border);min-width:0}.metric-label{font-size:.82rem;color:var(--sub);margin-bottom:4px}.metric-value{font-size:1.85rem;line-height:1.35;font-weight:700;color:var(--accent);overflow-wrap:anywhere}.metric-note{font-size:.8rem;color:var(--dim);margin-top:6px}
+.table-wrap{overflow:auto;border:1px solid var(--border);border-radius:8px;margin:16px 0 24px;background:white}table{border-collapse:collapse;width:100%;font-size:.89rem}th{padding:10px 13px;background:#e9eff5;text-align:left;font-weight:600;white-space:nowrap}td{padding:9px 13px;border-top:1px solid var(--border);vertical-align:top}tbody tr:nth-child(even){background:#f8fafc}tbody tr:hover{background:#edf5fb}td,th{min-width:65px}td code{word-break:normal}
+.callout{border-left:4px solid var(--accent);padding:14px 18px;border-radius:0 7px 7px 0;background:#eaf3fa;color:var(--ink)}.callout-tip{border-color:var(--gain);background:#edf6f0}.callout-warning{border-color:var(--warn);background:#fff5e9}.callout-caution{border-color:var(--bad);background:#fcedeb}.callout-important{border-color:var(--accent);background:#eaf3fa}
+.chart{padding:22px 24px;margin:24px 0;background:white;border:1px solid var(--border);border-radius:12px;overflow:hidden}.chart figcaption{font-weight:650;font-size:1rem;margin-bottom:10px}.chart-meta{font-size:.78rem;color:var(--dim);margin-top:10px}.chart svg{display:block;width:100%;height:auto;min-width:620px}.chart-scroll{overflow:auto}.chart text{font-family:inherit;fill:var(--sub)}.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:.8rem;color:var(--sub);margin-bottom:8px}.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+nav{background:#fff;border:1px solid var(--border);border-radius:8px;padding:12px 16px;margin-top:22px}nav summary{cursor:pointer;color:var(--sub);font-size:.85rem}nav ul{columns:2;padding-left:20px;margin:10px 0 0;font-size:.85rem}nav li{break-inside:avoid}footer{margin-top:52px;padding-top:18px;border-top:1px solid var(--border);font-size:.78rem;color:var(--dim);overflow-wrap:anywhere}
+@media(max-width:640px){body{padding:20px 16px 48px}h1{font-size:1.55rem}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{padding:14px;border-bottom:1px solid var(--border)}.metric-value{font-size:1.5rem}.chart{padding:14px}nav ul{columns:1}.topline{font-size:.72rem}}
+@media print{:root{background:#fff;font-size:11px}body{padding:0;max-width:none}.topline,nav{display:none}h2,h3{break-after:avoid}.metrics,.chart,blockquote{break-inside:avoid}.table-wrap{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}.chart svg{min-width:0}pre{white-space:pre-wrap}pre code{white-space:pre-wrap}a{color:inherit}.chart-scroll{overflow:visible}*{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div class="topline"><span>PROJECT REPORT · 项目报告</span><a class="download" download="verification.md" href="data:text/markdown;charset=utf-8;base64,IyDljYHpobnku7vliqHnmoTlpI3njrDmoLjmn6XkuI7lsI/lrp7pqowKCioq5pyA6ZyA6KaB5YWI6Kej5Yaz55qE5LiJ5Lu25LqLKirjgIBCQk9CIOW/hemhu+WcqOiwg+eUqOWJjeaJp+ihjOS4iumZkOOAgkhQTy1CIOWSjCBNNCDnmoTlvIDlj5Hor4TliIbmnInnnJ/lrp7nmoTpmaTpm7bpl67popjjgIJBbGNoZW15IOiDveWQpuensOS9nOaNouS6huinhOW+i++8jOWPluWGs+S6juaKiuWTquS6m+WFs+ezu+eul+S9nOinhOW+i+OAggoKW+WujOaVtOWNj+iurl0ocHJvdG9jb2wuaHRtbCnjgIDCt+OAgFvmjaLmnLrmjIfljZddKFJFQURNRS5tZCnjgIDCt+OAgFvlhazlvIDor4Hmja7lhaXlj6NdKGF1ZGl0LmxvY2suanNvbikKCjwhLS0gcmVwb3J0Om1ldHJpY3MgLS0+Cnwg546v6IqCIHwg6KaG55uWIHwg5pys5qyh5a6e6ZmF5YGa5LqG5LuA5LmIIHwKfCAtLS0gfCAtLS0gfCAtLS0gfAp8IOWuj+W4g+WxgCB8IDMsMjAwIOasoSB8IOeUqOWOn+eJiOmaj+acuuaQnOe0oumHjeaWsOivhOS7tyBGaXQg5LiOIERldiB8CnwgQkJPQiB8IDEsNDQwIOS+iyB8IOaMieW3suehruiupOeahOS4iumZkOWkjeeul++8jOmAkOS+i+aguOWvueasoeaVsOWSjOmmluasoeWRveS4rSB8CnwgQWxjaGVteSB8IDE0MCwwMDAg5q2lIHwg5Zue5pS+5a6Y5pa55Y+C6ICD5Yqo5L2c77yM5qC45a+55Y+v6KeB5Y+Y5YyW5ZKM5aWW5YqxIHwKfCDmlrDmqKHlnovlrp7pqowgfCAwIOasoSB8IOacquiwg+eUqOS7mOi0ueaooeWei++8jOacquWQr+WKqOato+W8j+avlOi+gyB8Cgo+IFshSU1QT1JUQU5UXQo+IOacrOmhteaYr+Wuv+S4u+S+p+eahOW3peeoi+S4juivhOWIhuaguOafpeOAguayoeacieaWsOS4gOi9riBBZ2VudCDlr7nnhafvvIzkuZ/msqHmnInorqnmlrDnrZbnlaXlnKggVGVzdCDkuIror5Xot5HjgILlrr/kuLvkuLrkuobmoLjlr7nliJLliIbjgIHlj6/or4TliIbmgKfkuI7ljoblj7Lnu5PmnpzvvIzor7vlj5bkuoblv4XopoHnmoTljp/lp4vmlbDmja7jgIHpg6jliIbnlZnlh7rlhYPmlbDmja7jgIHml6LmnInpooTmtYvjgIHliIbmlbDlkozlj4LogIPorrDlvZXjgILkuI3og73miorlroPmj4/ov7DkuLrigJzmiYDmnIkgVGVzdCDkv6Hmga/ku47mnKrooqvor7vlj5bigJ3jgILov5nkupvotYTmlpnnu53kuI3og73pmo/popjlj5Hnu5nlj4LmtYvogIXjgIIKCiMjIDEuIOWNgemhueS7u+WKoeWIhuWIq+mqjOivgeWIsOS6huWTquS4gOatpQoKfCDku7vliqEgfCDor4Hmja7np43nsbsgfCDlt7LmoLjlrp4gfCDmraPlvI/ov5DooYzov5jpnIDlhbPms6ggfAp8IC0tLSB8IC0tLSB8IC0tLSB8IC0tLSB8CnwgW+Wuj+W4g+WxgF0oZXZpZGVuY2UvbWFjcm8uanNvbikgfCDljp/lrp7njrDph43ot5EgfCAxNiDkuKrpnZ4gVGVzdCDotbfngrnlkITmlrDlop4gMjAwIOasoe+8jOWIneacq+e6v+mVv+WSjOWQhOmhueWIhuaVsOS4juaho+ahiOebuOWQjCB8IOWPquaciSA0IOW8oOeVmeWHuueUtei3r++8jOWIhuW8gOWRiOeOsOi1t+eCue+8jOaMieeUtei3r+WQiOW5tiB8CnwgW0JCT0JdKGV2aWRlbmNlL2Jib2IuanNvbikgfCDljp/kvovnqIvpmZDpop3lpI3nrpcgfCBGaXQg5ZKMIERldiDlkITlrp7kvovmiKrmlq3lkI7nmoTor4Tku7fmlbDjgIHpppbmrKHlkb3kuK3miJbmnKrlkb3kuK3kuIDoh7QgfCDml6fnmoTkuI3pmZDpop3miJDnu6nkuI3og73nm7TmjqXlvZPkvZzlkIzpooTnrpflr7nmiYsgfAp8IFtBbGNoZW15XShldmlkZW5jZS9hbGNoZW15Lmpzb24pIHwg5o6l5Y+j44CB54q25oCB6KGo5ZKM55yf5a6e5Yqo5L2c5Zue5pS+IHwg5qC45a+5IDEsMDAwIOWxgOWIneWni+ingua1i+OAgTQ4LDAwMCDkuKrnirbmgIHkvZznlKjnu4TlkIjlkowgNzAwIOWxgOmdniBUZXN0IOWbnuaUviB8IOS7heiNr+aViOebuOWQjOS4juWujOaVtOacuuWItuebuOWQjOS8muW+l+WHuuS4jeWQjOeVmeWHuue7k+iuuiB8CnwgW1BCT10oZXZpZGVuY2UvcGJvLmpzb24pIHwg5p6a5Li+5LiO5Lik5LiqIEZpdCDmjqXlj6PmjqLpkoggfCAxLDAxMiDkuKrlrp7kvovouqvku73kuI7pooTnrpfjgILlpJbpg6jnm67moIfkuI7lhoXpg6jljp/lgLzlsLrluqbkuI3lkIwgfCDljp/orrrmlofnm67moIfooajjgIHlkb3kuK3lsLrluqbjgILmsqHmnInot5HmlbDkur/mrKHmkJzntKIgfAp8IFtIUE8tQl0oZXZpZGVuY2UvaHBvYi5qc29uKSB8IOecn+WunuaVsOaNruWSjOWOn+eUn+W9kuS4gOWMliB8IOWujOaVtOS4ieW8oOWFg+ihqO+8jOmAkOe7hOWQiOajgOafpeWIneWni+WMluOAgemHjeWkjemFjee9ruWSjOW8guW4uOWAvCB8IOaYjuehruWFg+mqjOivgeaYr+aAjuagt+WPguS4juiuree7g+eahO+8jOS4jeiDveebtOaOpemHjeeUqCBUZXN0IOivhOa1i+WZqCB8CnwgW0JPUFRFU1RdKGV2aWRlbmNlL2JvcHRlc3QuanNvbikgfCDljp/lp4vphY3nva7jgIHml6LmnInku7/nnJ/ml6Xlv5fkuI4gQ1NWIOS6pOWPieaguOWvuSB8IDYwIOWcuuOAgTg0MCDkuKrmjqjov5vmraXjgIE2MCDkuKrnqbrnu4jmraLlm57ljIUgfCDlj6rmnIkgNTQg5Liq5a6Y5pa55Y+C6ICD6ZSu5Yy56YWN77yM5oyH5qCH5pyJ5beu5byC44CC5pys5qyh5rKh5pyJ6YeN5ZCv5Lu/55yfIHwKfCBbTkFCXShldmlkZW5jZS9uYWIuanNvbikgfCDljp/or4TliIblmajlpI3nrpcgfCDljoblj7IgQVJUaW1lIOWIhuaVsOa1geWPqueUqCBEZXYg5a6a6ZiI5YC877yM5LiJ56eN5YGP5aW95Z2H5b6X5Yiw5pyJ5pWIIFRlc3Qg57uT5p6cIHwg5Zu65a6a6ZiI5YC85a2Y5Zyo5om+5LiN5Yiw5Y6f55Sf6K+E5YiG6KGM55qE6L6555WM5oOF5Ya1IHwKfCBbQVNsaWJdKGV2aWRlbmNlL2ZvbGRzLmpzb24pIHwg5Y6f5aeL55+p6Zi144CB54q25oCB5ZKM5aSW5oqYIHwgMSwxNjcg6aKYIMOXIDMxIOS4quaxguino+WZqO+8jOWNgeS4quWkluaKmOmDveaguOWvuei/hyB8IOmihOino+OAgee8uueJueW+geOAgei0ueeUqOOAgeW0qea6g+WPiuWFqOi2heaXtuWkhOeQhuacquWumiB8CnwgW01vdmllTGVuc10oZXZpZGVuY2UvZm9sZHMuanNvbikgfCDkupTku73ljp/lp4vlpJbmipjmiJDlkZggfCAxMCDkuIfkuKror4TliIbplK7lrozmlbTliIbljLrvvIzmo4Dmn6XnlKjmiLflkoznlLXlvbHlhrflkK/liqggfCDml6Dms5Xnp7DkvZzlhajmlrDnlKjmiLfov4Hnp7vjgILpppbova7mnKrpgInmipjlj7cgfAp8IFtNNF0oZXZpZGVuY2UvbTQuanNvbikgfCDlrozmlbTorq3nu4Pljoblj7LkuI4gTmFpdmUyIOWkjeW7uiB8IDEwIOS4h+adoeW6j+WIl++8jOaguOWvuSAxLDI3Nyw3MTcg5Liq5bey5Y+R5biD55qE5Y+C54Wn6aKE5rWL54K5IHwgRGV2IOeahCA0IOadoembtuWwuuW6puaXoOazleebtOaOpeiuoeeulyBNQVNFIOWSjCBPV0EgfAoK6L+Z5Lqb6aqM6K+B55qE5by65bqm5LiN5ZCM44CC6L6T5YWl6YCa6L+H5qCh6aqM5Y+q6K+05piO5paH5Lu25LiO6YWN572u5Y+v5a6a5L2N44CC6YCa6L+H5Y+C6ICD5Zue5pS+5LuN6ZyA6aqM6K+B5paw562W55Wl6YCC6YWN5Zmo44CB5Lya6K+d5p2D6ZmQ5ZKM5a6M5pW06K+E5Lu35rWB56iL44CC5Y6f54mI6K6h5YiG5Y+v5aSN566X77yM5Lmf5LiN6IO95o2u5q2k5pat5a6a5Y+R546w6KeE5b6L5Lya5o+Q5YiG44CCCgojIyAyLiDlk6rnp43plJnor6/kvJrnnJ/nmoTmlLnlj5jmiJDnu6kKCiMjIyBCQk9CIOeahOmihOeul+S8muaUueWPmOi+vuagh+aVsAoK55SoIENPQ08g5Y6f5L6L56iL5Lit55qEIE5lbGRlcuKAk01lYWTvvIzmgaLlpI3lt7LmnInnpLrkvovnmoTpmo/mnLrmlbDnirbmgIHlkozotbfngrnpobrluo/vvIzlnKjmr4/mrKHljp/nlJ/osIPnlKjkuYvliY3mo4Dmn6UgYDEwMCDDlyBEYOOAguavj+S4qiBGaXQg5ZKMIERldiDlrp7kvovlj6rmiafooYzkuIDmrKHljp/or5XpqozvvIzpop3lpJbnu4jngrnor4Tku7fkuI7ph43lpI3ngrnkuZ/ljaDpop3luqbjgILmsqHmnInlnKggVGVzdCDkuIrmlrDmsYLlgLzjgIJb5a6Y5pa55a6e6aqM6K+05piOXShodHRwczovL251bWJiby5naXRodWIuaW8vY29jby1kb2MvZXhwZXJpbWVudGFsLXNldHVwLynlhYHorrjkuI3lkIzpooTnrpfvvIznu5/kuIDnoazkuIrpmZDmmK/pobnnm67lhrPlrprjgIIKCjwhLS0gcmVwb3J0OnRhYmxlIGJib2JoaXRzIC0tPgp8IOiMg+WbtCB8IOaXp+i9qOi/uei+vuaghyB8IOS4iumZkOWGhei+vuaghyB8IOS4iumZkOWQjuaJjei+vuaghyB8CnwgLS0tIHwgLS0tOiB8IC0tLTogfCAtLS06IHwKfCBGaXQgODY0IOS+iyB8IDExMCB8IDgzIHwgMjcgfAp8IERldiA1NzYg5L6LIHwgNzcgfCA2MSB8IDE2IHwKfCBUZXN0IDcyMCDkvovvvIzku4Xor7vmoaMgfCA5MCB8IDYzIHwgMjcgfAoKYGBgcmVwb3J0LWNoYXJ0CnsidHlwZSI6ImJhciIsInRpdGxlIjoi5ZCM5LiA56S65L6L6L6+5Yiw5pyA57uI57K+5bqm55uu5qCH55qE5a6e5L6L5pWwIiwidGFibGUiOiJiYm9iaGl0cyIsImxhYmVsIjoi6IyD5Zu0IiwidmFsdWVzIjpbIuaXp+i9qOi/uei+vuaghyIsIuS4iumZkOWGhei+vuaghyJdLCJ1bml0Ijoi5L6LIn0KYGBgCgoqKuWcqCBGaXQg5ZKMIERldiDkuK3vvIzlrp7pmYXnlKjph4/ku44gMywxOTgsNDY5IOasoemZjeWIsCAxLDczOSw1NTQg5qyh44CCKiog5pen6L2o6L+55LitIDc3NCDkvovotoXpop3vvIzlhbbkuK0gNDMg5L6L5Zyo5LiK6ZmQ5LmL5ZCO5omN6aaW5qyh6L6+5Yiw5pyA57uI55uu5qCH44CC5oyJIDEw4oG74oG4IOeyvuW6pu+8jOaXp+WOhuWPsuWFsSAxODcg5L6L5oiQ5Yqf77yM5oiq5pat5ZCO5Li6IDE0NCDkvovjgILov5nmmK/orqHmlbDop4TliJnlr7zoh7TnmoTlj5jljJbjgILmraPlvI/nu5Pmnpzku43pnIDkv53nlZnljp/nlJ/lpJrnsr7luqYgRVJU44CBRUNERiDlkozmnKrlkb3kuK3jgIIKCuaguOafpeS9v+eUqFvpgJDmnaHml6forrDlvZVdKC4uL3Byb3RvY29scy9ldmlkZW5jZS9jb2NvX2Jib2IuY3N2KeWSjOWOnyBDT0NPIOinguWvn+WZqOOAguWvuSAxLDQ0MCDkvovmjInlrp7kvovplK7mjpLluo/vvIzmiorpooTnrpflhoXpppbmrKHlkb3kuK3mrKHmlbDmiJbmnKrlkb3kuK3nmoTorrDlvZXlkIjmiJBb5qCh6aqM5oyH57q5XShyZWZlcmVuY2UvYmJvYl9vYnNlcnZlci5qc29uKeOAguaWsOacuuWZqOWPr+ebtOaOpeWkjemqjOi/mee7hOiusOW9leaYr+WQpuS4gOiHtOOAguWug+ayoeacieivgeaYjuavj+S4gOatpeWdkOagh+mAkOS9jeebuOetieOAglRlc3Qg55qEIDQwMCDkvovotoXpop3lj4ogMjcg5L6L5pma6L6+5qCH5LuF5p2l6Ieq5Y6G5Y+y6K6w5b2V44CCCgojIyMg5a6P5biD5bGA6KaB5YWI5a+56b2Q6aKY55uu6IyD5Zu0CgrmjIlb5Y6f54mI5Li76Z2i5p2/XShodHRwczovL2dpdGh1Yi5jb20vbGFtZGEtYmJvL2FnZW50aWMtYmJvL3RyZWUvYTkzYmEzZmMxYjUzMjQ2YTgxNjQ2NTUyZjFhZjU0ODgxYzM0OTQ5MynnmoTotbfngrnlkozor4TliIbvvIznlKjljp/lp4vpmo/mnLrmkJzntKLjgIHljp/lp4vkv67lpI3lmajkuI7ljp/lp4vorqHliIblh73mlbDlpI3nrpfkuoYgMTAg5LiqIEZpdCDotbfngrnlkowgNiDkuKogRGV2IOi1t+eCueOAgumAmui/h+i/m+eoi+WGheWbnuiwg+ebtOi/nuacrOWcsOivhOWIhuWZqO+8jOe7leW8gOS4jeebuOWFs+eahOWcqOe6v+acjeWKoeS+nei1luOAgjE2IOS4qui1t+eCueW3suacieeahCA4MDAg5p2h5Yid5aeL6KeC5rWL5Y+q5YGa6K+75Y+W5LiO5qC45a+577yM5pyq6YeN5aSN6K6h5YWlIDMsMjAwIOasoeaWsOWinuivhOS7t+OAggoK5LiL6KGo55SxW+S4pOenjeaVsOWAvOWfuue6v+aho+ahiF0oLi4vcHJvdG9jb2xzL2V2aWRlbmNlL2FnZW50aWNfYmJvLmNzdinlkoxb55S16Lev5YiS5YiGXSguLi90cmFuc2Zlci9pbmRleC9tYWNyby5jc3Yp6K6h566X44CC5ZCM5LiA55S16Lev5YWI5bmz5Z2H5Lik5Liq56eN5a2Q77yM5YaN562J5p2D5bmz5Z2H55S16Lev44CCU29ib2wg5Lul5Y+K5omA5pyJIFRlc3Qg5oiQ57up5Z2H5p2l6Ieq5bey5pyJ5qGj5qGI44CCCgo8IS0tIHJlcG9ydDp0YWJsZSBwbGFjZW1lbnQgLS0+Cnwg6IyD5Zu0IHwgUmFuZG9tIHwgU29ib2wgfAp8IC0tLSB8IC0tLTogfCAtLS06IHwKfCDlhajpg6ggMTIg5bygIHwgMC4xMDU5ODcgfCAwLjEwNTM4MCB8CnwgRml0IDUg5bygIHwgMC4wNjg4MzUgfCAwLjA4ODM5NSB8CnwgRGV2IDMg5bygIHwgMC4wOTM1NjAgfCAwLjA5NzgxNCB8CnwgVGVzdCA0IOW8oCB8IDAuMTYxNzQ4IHwgMC4xMzIyODUgfAoKYGBgcmVwb3J0LWNoYXJ0CnsidHlwZSI6ImJhciIsInRpdGxlIjoi5pu05o2i57uf6K6h6IyD5Zu077yM5Y6f57u85ZCI5YiG5Lmf5Lya5Y+Y5YyWIiwidGFibGUiOiJwbGFjZW1lbnQiLCJsYWJlbCI6IuiMg+WbtCIsInZhbHVlcyI6WyJSYW5kb20iLCJTb2JvbCJdLCJ1bml0Ijoi5YiGIn0KYGBgCgrku4Xmiornu5/orqHojIPlm7Tku47lhajpg6jnlLXot6/mjaLmiJDlm5vlvKAgVGVzdCDnlLXot6/vvIxSYW5kb20g5bCx5aKe5Yqg57qmIDAuMDU1NzYg5YiG77yM5pyf6Ze05rKh5pyJ6K6t57uD44CC5Lul5ZCO5a+554Wn5Y6f6K665paH5bqU5YWI5Zyo5Y6f6IyD5Zu05aSN566X77yM5YaN5bCG5ZCM5LiA5Z+657q/5pS+5Yiw55u45ZCM55WZ5Ye66IyD5Zu044CC5LiN6IO955u05o6l5oqK5a2Q6ZuG5YiG5LiO5YWo6YeP5YiG55qE5beu5b2S5Zug5LqOIEFnZW5044CCCgojIyMgSFBPLUIg55qE5ZCN5LmJ5LiK6ZmQ5ZKM55yf5a6e5LiK6ZmQCgpb5Y6f54mI56a75pWj56iL5bqPXShodHRwczovL2dpdGh1Yi5jb20vbWFjaGluZWxlYXJuaW5nbnVyZW1iZXJnL0hQTy1CL2Jsb2IvZjE2YzBjNTJjMjdiYTRlOTI4ZGQzYWQ2NDgyMzE3MjZjYjA2YTlhYi9ocG9iX2hhbmRsZXIucHkjTDE0NS1MMTgyKeWFiOeUqOWujOaVtOmFjeWvueeahOebruagh+iMg+WbtOW9kuS4gOWMlu+8jOWIneWni+mFjee9ruS7juWAmemAieaxoOenu+mZpOOAguavj+asoei/lOWbnueahOaYr+W9k+WJjeWJqeS9meaxoOeahOS4i+agh+OAguesrOS4gOasoeW7uuiuruWQjuaJjeajgOafpeaYr+WQpuW3sue7j+acgOS8mO+8jOWQjumdouihpem9kOeahOi9qOi/ueeCueS4jeiKseafpeivouOAggoKLSA4NiDkuKrmtYvor5Xnu4TlkIjlkIQgNSDlpZfotbfngrnvvIzlkIjorqEgNDMwIOWll++8jOavj+WllyA1IOS4quWIneWni+mFjee9ruOAguS7peaWsOWiniAxMDAg5qyh6K6h77yM5ZCN5LmJ5LiK6ZmQIDQzLDAwMCDmrKHjgIIKLSDlhbbkuK0gMzkg5aWX6LW354K55bey57uP5ZCr5pyA6auY5YC877yM5Y6f5a6e546w5LuN6KaB5ZCE6LWw5LiA5qyh44CC5YW25L2ZIDM5MSDlpZfmjInmlbDmja7kuK3lj6/nlKjooYzmlbDlkozlubbliJfmnIDlpKflgLzmoLjlr7nlkI7lnYfog73ovr7liLAgMTAwIOasoeOAguWboOatpOaWsOWinuS4iueVjOS4uiAzOSDDlyAxIO+8iyAzOTEgw5cgMTAwIO+8nSAqKjM5LDEzOSoq44CC5pu05pep5ZG95Lit5Lya6L+b5LiA5q2l5YeP5bCR44CCCi0g5LiJ5byg5YWD6KGo5Z2H5pyq5Y+R546w6YWN5a+55YaF6YOo5a6M5YWo55u45ZCM55qE6YWN572u6KGM44CCVGVzdCDnmoQgNDYg5Liq5pWw5o2u6ZuG5qCH6K+G5Lit5pyJIDQzIOS4quWHuueOsOWcqOiuree7g+S+p+eahOWFtuS7luaQnOe0ouepuumXtOOAguWPr+S7peivtOe7hOWQiOacquinge+8jOS4jeiDveivtOaVsOaNrumbhuWFqOmDqOacquingeOAggoKW+WOn+iuuuaWh+esrCA2IOmhtV0oaHR0cHM6Ly9kYXRhc2V0cy1iZW5jaG1hcmtzLXByb2NlZWRpbmdzLm5ldXJpcHMuY2MvcGFwZXIvMjAyMS9maWxlL2VjODk1NjYzN2E5OTc4N2JkMTk3ZWFjZDc3YWNjZTVlLVBhcGVyLXJvdW5kMi5wZGYjcGFnZT02KeWFgeiuuOWIqeeUqOWFg+iuree7g+ihqOWtpuS5oOWSjOWFg+mqjOivgeihqOiwg+WPguOAguWOn+eUnyBgZXZhbHVhdGVgIOivu+WPluWFg+a1i+ivleihqOOAgkZpdCDmnIkgNiDkuKrmgZLlrprnm67moIfnu4TlkIjvvIxEZXYg5pyJIDEg5Liq77yM5a+56K+lIERldiDooajnm7TmjqXov5DooYzlvZLkuIDljJbkvJrlh7rnjrAgMjYsOTg5IOS4qumdnuaciemZkOWAvO+8jOW9seWTjSA1IOWll+i1t+eCueOAgioq5LiN6IO955u05o6l5bCGIFRlc3Qg5o6l5Y+j5pS557uRIERldiDlubblrqPnp7Dljp/niYjmnInmlYjjgIIqKiDlj6/orqjorrrnlLHlrr/kuLvkvb/nlKjlhYPpqozor4HooajlrqHmoLjmlrnms5XvvIzmiJblj6blrprlvIDlj5HkuqTkupLkuI7pgIDljJbmg4XlhrXnmoTop4TliJnvvIzlnYfkuI3pu5jorqTmiafooYzjgIIKCiMjIDMuIOWTquS6m+mimOecn+eahOaNouS6huinhOW+iwoKIyMjIEFsY2hlbXkg55qE5aSW6KeC44CB6I2v5pWI5ZKM5Lu35YC8Cgpb5a6Y5pa556ym5Y+35o6l5Y+jXShodHRwczovL2dpdGh1Yi5jb20vZ29vZ2xlLWRlZXBtaW5kL2RtX2FsY2hlbXkvYmxvYi82OGEyNjI1NGI1YzBmMTVlODRmYTBjMTVkNjZiZjBjNjI2ZWRlOGUwL2RtX2FsY2hlbXkvc3ltYm9saWNfYWxjaGVteS5weSnnu5nnmoTmmK8gMzkg57u05rWu54K55ZCR6YeP44CC5q+P6aKX55+z5aS05YyF5ZCr5LiJ5Liq5Y+v6KeB5Z2Q5qCH44CB5LiA5Liq5Lu35YC85oyH56S65ZKM5LiA5Liq5L2/55So5qCH6K6w44CC5q+P55O26I2v5YmC5YyF5ZCr56eN57G757yW56CB5ZKM5L2/55So5qCH6K6w44CC5Lu35YC85oyH56S65LiN562J5LqO5pyA57uI5oqV5YWl5ZCO55qE5aWW5Yqx44CC5a6Y5pa557yW56CB5Y+v5Lul6L+Y5Y6f55u45bqU56a75pWj57G75Yir77yM5LiN6IO95oqK5aSW6KeC5aSn5bCP55u05o6l5b2T6L+e57ut54mp55CG5bC65a+444CCCgrlrqHmn6Xnq6/lr7nmr4/lsYDnmoTmnLrliLbmnprkuL4gOCDnp43lj6/op4HlnZDmoIflkowgNiDnp43oja/liYLnmoTkvZznlKjnu5PmnpzvvIznlKjljp/nlJ8gR2FtZVN0YXRlIOmAkOS4gOaguOWvueOAguKAnOi3qOmbhuWQiOmHjeWkjeeahOWFs+ezu+KAnee7n+iuoeWQjOaXtuWHuueOsOWcqOS7u+aEj+S4pOS4quaIluS4ieS4qumbhuWQiOS4reeahOS4jeWQjOWFs+ezu++8jOWMheaLrOS7heWcqCBGaXQg5ZKMIERldiDkuYvpl7Tph43lpI3nmoTlhbPns7vjgILmnIDlkI7kuKTliJfku6UgVGVzdCDlsYDmlbDkuLrljZXkvY3jgILlrprkuYnlj6rnlKjkuo7lrqHorqHml6fmi4bliIbvvIzkuI3mlLnlj5jljp/mnInliIbnu4TjgIIKCnwg5py65Yi255qE5a6a5LmJIHwg5YWo5bqT5LiN5ZCM5YWz57O7IHwg6Leo6ZuG5ZCI6YeN5aSN55qE5YWz57O7IHwgMzAwIOWxgCBUZXN0IOS4reS4juiuree7g+S+p+mHjeWkjSB8IOWFtuS4reS4jiBGaXQg6YeN5aSNIHwKfCAtLS0gfCAtLS06IHwgLS0tOiB8IC0tLTogfCAtLS06IHwKfCDljp/lp4vmnLrliLblrZfmrrXnmoTluo/liJfljJblhoXlrrkgfCA5MjAgfCAwIHwgMCB8IDAgfAp8IOWdkOagh+WPmOWMluOAgeWPr+ingeS7t+WAvOWPiuaKleWFpeWlluWKsSB8IDkyMCB8IDAgfCAwIHwgMCB8Cnwg5Y+q55yL6I2v5YmC5aaC5L2V5pS55Y+Y5Z2Q5qCHIHwgNzEyIHwgODkgfCA5NiB8IDcyIHwKCuWGjeeUqOWumOaWuSBgc3ltYm9saWNfYmFzZWxpbmVgIOeahOS6i+S7tuiusOW9leWbnuaUviA0MDAg5bGAIEZpdCDlkowgMzAwIOWxgCBEZXbjgIIxNCDkuIfmrKHljp/nlJ/liqjkvZzkuK3moLjlr7nkuoYgNzQsOTYyIOasoeWPr+ingeiNr+WJguS9nOeUqOWSjCA3LDIwMyDmrKHmipXlhaXlpZblirHvvIzlhbbkvZkgNTcsODM1IOasoeS4uuepuuaTjeS9nOOAguWQhOWxgOaAu+WIhuWSjOaXouacieWOn+eUn+WPguiAg+iusOW9leS4gOiHtOOAguWPr+S7peaUr+aMgeKAnOiBlOWQiOWFs+ezu+acquingeKAneeahOivtOazle+8jOS4jeiDveWjsOensOaJgOacieiNr+aViOmDveacquinge+8jOS5n+S4jeiDveaKiuWuv+S4u+aemuS4vuWHuueahOacuuWItuS6pOe7meWPgua1i+iAheOAggoKIyMjIFBCTyDopoHljLrliIblh73mlbDjgIHlpJbpg6jlj5jmjaLlkozliIbmlbDlsLrluqYKClvorrrmlofnrKwgNS4xIOiKgl0oaHR0cHM6Ly9hcnhpdi5vcmcvcGRmLzE5MTIuMDkyMzcjcGFnZT0yMynnmoTlpJrlrp7kvovkuLvlrp7pqozlkKsgMjMgw5cgNCDDlyAxMSDvvJ0gMSwwMTIg5Liq5L2N572u44CC5Y+m5pyJ5Zyo5a6e5L6LIDEg5LiK5ZCE6YeN5aSNIDExIOasoeeahOWPmOaNouWvueeFp++8jOacque6s+WFpeebruWJjeeahOS4u+mdouadv+OAgltJT0gg55qE5a6e546wXShodHRwczovL2dpdGh1Yi5jb20vSU9IcHJvZmlsZXIvSU9IZXhwZXJpbWVudGVyL2Jsb2IvdjAuNC4yL2luY2x1ZGUvaW9oL3Byb2JsZW0vcGJvL3Bib19wcm9ibGVtLmhwcCNMMTItTDMwKeS8muaMieWunuS+i+WPt+WPmOaNoui+k+WFpeaIluebruagh+OAguWQjOS4gOmVv+W6puS4juWunuS+i+WPt+WcqOS4jeWQjOWHveaVsOmXtOWPr+S7peWkjeeUqOWkluWxguWPmOaNouOAguW9k+WJjeeVmeWHuuS6huWHveaVsO+8jOS4jeiDveaNruatpOWjsOensOWPmOaNouWFqOmDqOacquingeOAggoK55SoIEZpdCDnmoQgT25lTWF444CB6ZW/5bqmIDE2IOWSjOWQjOS4gOS4quWFqOmbtui+k+WFpeS9nOe6r+aOpeWPo+ajgOafpeOAguWunuS+iyAxIOeahOWGhemDqOWAvOS4jui/lOWbnuWAvOmDveS4uiAw44CC5a6e5L6LIDU1IOeahOWGhemDqOWAvOS7jeaYryAw77yM6L+U5Zue5YC85Li6IDIwNS4xNTM0NTQ2NTYz44CC6Iul55u05o6l55So5pyq5Y+Y5o2i55uu5qCHIDE2IOavlOi+g+WklumDqOWAvO+8jOWwseS8muivr+WIpOWRveS4reOAguWGhemDqOWAvOWPquS+m+Wuv+S4u+mqjOivgeOAglvorrrmlofooaggMV0oaHR0cHM6Ly9hcnhpdi5vcmcvcGRmLzE5MTIuMDkyMzcjcGFnZT0yNinlr7nlupTpgInlrprnrpfms5XlnKggNjQg5ZKMIDYyNSDnu7TnmoTlj4LogIPnm67moIfvvIzkuI3og73nu5nmiYDmnInnu7TmlbDnm7TmjqXlpZfkuIrlupPph4znmoTlhajlsYDmnIDkvJjlgLzjgIIKCiMjIyBNb3ZpZUxlbnMg55qE5Ya35ZCv5Yqo6ZqP6L6T5YWl6IyD5Zu05Y+Y5YyWCgpb5a6Y5pa55LqU5oqYXShodHRwczovL2ZpbGVzLmdyb3VwbGVucy5vcmcvZGF0YXNldHMvbW92aWVsZW5zL21sLTEwMGsvUkVBRE1FKemAkOS4gOajgOafpe+8jOS6lOS4qua1i+ivlembhuWQiOiuoeimhuebliAxMCDkuIfkuKrkupLkuI3ph43lpI3nmoTnlKjmiLfkuI7nlLXlvbHlr7njgILku4XmoLjlr7nmiJDlkZjlhbPns7vvvIzmnKrmjInor4TliIbmiJbmiJDnu6npgInmipjjgIIKCnwg5aSW5oqYIHwg6aG555uuIERldiB8IOato+W8j+WOn+eUn+WOhuWPsuS4reacquingeeahCBUZXN0IOeUqOaItyB8IOacquingeeUteW9sSB8IOa2ieWPiueahOivhOWIhiB8CnwgLS0tIHwgLS0tIHwgLS0tOiB8IC0tLTogfCAtLS06IHwKfCB1MSB8IHUyIHwgMCB8IDMyIHwgMzIgfAp8IHUyIHwgdTMgfCAwIHwgMzQgfCAzNiB8CnwgdTMgfCB1NCB8IDAgfCAzMiB8IDM2IHwKfCB1NCB8IHU1IHwgMCB8IDIyIHwgMjcgfAp8IHU1IHwgdTEgfCAwIHwgMzIgfCAzNiB8CgrlpoLmnpzov5vlhaUgVGVzdCDlkI7ku43lj6rnu5kgNiDkuIfmnaEgRml0IOWOhuWPsu+8jHU0IOS8muWHreepuuWkmuWHuiA2OSDkuKrigJzmnKrop4HnlKjmiLfigJ3jgILljp/niYggOCDkuIfmnaHljoblj7Lph4zov5nkupvnlKjmiLfpg73lh7rnjrDov4fjgILlv4XpobvorqnkuI3lkIzmnaHku7bmi6XmnInlkIzmoLfnmoTljp/nlJ/ovpPlhaXvvIzkuI3og73miorov5nkuKrlt67lvILlvZPmiJDorq3nu4PmgLvnu5PnmoTkvZznlKjjgIIKCiMjIDQuIOivhOWIhuWZqOWSjOi/kOihjOeOr+Wig+i/mOWtmOWcqOWTquS6m+mXrumimAoKIyMjIE00IOeahCBEZXYg5Li65LuA5LmI5peg5rOV55u05o6l5oqlIE9XQQoK55SoW+WOn+iuree7g+WOhuWPsl0oaHR0cHM6Ly9naXRodWIuY29tL01jb21wZXRpdGlvbnMvTTQtbWV0aG9kcy90cmVlLzZjMTA2N2U1YTU3MTYxMjQ5YjE3Mjg5YTU2NTE3OGRjN2EzZmIzY2EvRGF0YXNldC9UcmFpbinlkoxb56ue6LWb6K+E5rWL5Luj56CBXShodHRwczovL2dpdGh1Yi5jb20vTWNvbXBldGl0aW9ucy9NNC1tZXRob2RzL2Jsb2IvNmMxMDY3ZTVhNTcxNjEyNDliMTcyODlhNTY1MTc4ZGM3YTNmYjNjYS9CZW5jaG1hcmtzJTIwYW5kJTIwRXZhbHVhdGlvbi5SKeajgOafpeOAguavj+adoeW6j+WIl+Wwhuiuree7g+auteacq+S4gOS4qumihOa1i+eql+WPo+WJjeenu+e7mSBEZXbjgILmjInnm7jlupTlraPoioLmu57lkI7orqHnrpfljoblj7LlubPlnYfnu53lr7nlt67vvIzov5nkuKrmlbDmmK8gTUFTRSDnmoTliIbmr43jgILliY3np7vlkI7mnIkgNCDmnaHliIbmr43kuLrpm7bjgIIKCnwg6aKR546HIHwg5bqP5YiX5pWwIHwgRGV2IOeql+WPo+mVv+W6piB8IOmbtuWIhuavjeW6j+WIlyB8IOWPgueFp+mihOa1i+S6p+eUn+eahOaXoOept+mhuSB8IOacquWumuS5iemhuSB8CnwgLS0tIHwgLS0tOiB8IC0tLTogfCAtLS06IHwgLS0tOiB8IC0tLTogfAp8IOW5tCB8IDIzLDAwMCB8IDYgfCAyIHwgOSB8IDMgfAp8IOWtoyB8IDI0LDAwMCB8IDggfCAxIHwgOCB8IDAgfAp8IOaciCB8IDQ4LDAwMCB8IDE4IHwgMCB8IDAgfCAwIHwKfCDlkaggfCAzNTkgfCAxMyB8IDAgfCAwIHwgMCB8Cnwg5pelIHwgNCwyMjcgfCAxNCB8IDEgfCAxMSB8IDMgfAp8IOWwj+aXtiB8IDQxNCB8IDQ4IHwgMCB8IDAgfCAwIHwKfCDlkIjorqEgfCAxMDAsMDAwIHwg5ZCE6aKR546H5LiN5ZCMIHwgNCB8IDI4IHwgNiB8CgrlnKjlrozmlbTljp/orq3nu4Pljoblj7LkuIrvvIzkuIrov7AgMTAg5LiH5p2h5bqP5YiX55qE5YiG5q+N6YO96Z2e6Zu244CC6Zeu6aKY5Ye65Zyo6aG555uuIERldiDnmoTml7bpl7TliY3np7vjgIJOdW1QeSDlpI3lu7rnmoQgTmFpdmUyIOS4juW3suWPkeW4g+WPgueFp+eahCAxLDI3Nyw3MTcg5Liq6aKE5rWL5YC855u45q+U77yM5pyA5aSn57ud5a+55beu57qmIDAuMDAwMDQ5ODfjgILlsJ3or5XmjIkgMTAg5L2N5pyJ5pWI5pWw5a2X5pi+56S65ZCO5LuN5pyJIDM2MiDpobnkuI3lrozlhajnm7jnrYnvvIzkuI3og73mlq3oqIDlhajnlLHoiI3lhaXlvJXotbfjgILmnKrmiZPlvIDlrpjmlrkgVGVzdCDnm67moIfmlofku7bjgIIKCuebruWJjeWPquiusOW9lSBEZXYg5Y+C54Wn55qEIHNNQVBFIOaVsOWAvOajgOafpeOAguaVtOS9kyBNQVNFIOS4jiBPV0Eg55WZ56m644CC5Yig5Y676YCA5YyW5bqP5YiX44CB5Yqg5bmz5ruR5bi45pWw44CB55So5YW25LuW5YiG5pWw5Luj5pu/5oiW5LuF5Y+N6aaI5LiA6YOo5YiG5oyH5qCH6YO95Lya5pS55Y+Y5byA5Y+R5Y2P6K6u77yM5b+F6aG75YWI5Yaz5a6a44CC5Y6fIFRlc3Qg5oyH5qCH5L+d5oyB5LiN5Y+Y44CCCgojIyMgTkFCIOeahOWbuuWumumYiOWAvAoK5a+55Y6f5aeLIEFSVGltZSDovpPlh7rvvIzlhYjnlKggMTgg5p2hIERldiDmtYHnmoQgNjAsMDE2IOS4quaXtumXtOeCueagoeWHhuWQhOWBj+Wlve+8jOWGjeWvuSAxNyDmnaEgVGVzdCDmtYHnmoQgMjI4LDE5MiDkuKrml7bpl7TngrnlkowgNTIg5Liq56qX5Y+j5aSN566X44CC5a6/5Li76K+75Y+W5a6Y5pa556qX5Y+j5paH5Lu277yM5L2G6ZiI5YC85pCc57Si5Y+q5L2/55SoIERldiDmnaHnm67jgILnqbrmo4DmtYvlmajlkozlroznvo7lj4LnhaflnYfpmZDlkIzkuIAgVGVzdCDojIPlm7TjgIIKCnwg5YGP5aW9IHwg6K+l5qGj5qGI5ZyoIERldiDpgInlh7rnmoTpmIjlgLwgfCBUZXN0IOWOn+Wni+WIhiB8IOepuuajgOa1i+WZqCB8IOWujOe+juWPgueFpyB8IOW9kuS4gOWMluWIhiB8CnwgLS0tIHwgLS0tOiB8IC0tLTogfCAtLS06IHwgLS0tOiB8IC0tLTogfAp8IOagh+WHhiB8IDAuNDAxODg3IHwgMjUuMTAyNDY4IHwg4oiSNTIgfCA1MiB8IDc0LjEzNjk4OSB8Cnwg5bCR5ryP5oqlIHwgMC40MDE4ODcgfCAyMC4xMDI0NjggfCDiiJIxMDQgfCA1MiB8IDc5LjU1Mjg2NCB8Cnwg5bCR6K+v5oqlIHwgMC40MDE4ODcgfCAxNS4xOTk5MjkgfCDiiJI1MiB8IDUyIHwgNjQuNjE1MzE3IHwKCuS4iemhuemYiOWAvOaBsOWlveebuOWQjO+8jOS7heWxnuS6jui/meadoeWOhuWPsumihOa1i+iusOW9leOAguaWsOetlueVpemcgOWQhOiHquWcqCBEZXYg5qCh5YeG44CC5YWo5bqT5a2Y5ZyoIDQ5IOS4qumHjeWkjeaXtumXtOaIs+eahOmineWkluihjO+8jOWIhuWIq+aYryBGaXQgMjTjgIFEZXYgMuOAgVRlc3QgMjPvvIxUZXN0IOi/mOWHuueOsOS4gOasoeaXtumXtOWbnumAgOOAguaOkuW6j+aIluaMieaXtumXtOWOu+mHjeS8muaUueWPmOi+k+WFpe+8jOayv+eUqOWOn+Wni+ihjOW6j+OAggoKW+WOn+ivhOWIhuWZqF0oaHR0cHM6Ly9naXRodWIuY29tL251bWVudGEvTkFCL2Jsb2IvZWE3MDJkNzVjYzIyNThkOWQ3ZGQzNWNhOGU1ZTI1MzlkNzFmMzE0MC9uYWIvc3dlZXBlci5weSNMMjk3LUwzMTIp6YGH5Yiw5p+Q5Lqb5L2O5LqO5YWo5paH5Lu25Y+v6K+E5YiG5YC855qE6ZSB5a6a6ZiI5YC85pe25rKh5pyJ5Yy56YWN6KGM44CC6L2v5Lu25Y+N5L6L55SoIDEwIOihjOWbuuWumui+k+WFpeOAgeaBkuWumuWIhuaVsCAwLjbjgIHpmIjlgLwgMC4044CB56m656qX5Y+j77yM56Gu5a6e6L+U5Zue56m66KGM44CC5Lul5LiK5pWw5a2X5Y+q55So5LqO5aSN546w56iL5bqP5byC5bi477yM5pyq5bqU55So5Zyo5Lu75L2V6K+E5rWL6aKY5LiK44CC5Y6G5Y+yIEFSVGltZSDmsqHmnInop6blj5HjgILoi6XmraPlvI/op6blj5HvvIzorrDlvZXmioDmnK/lvILluLjvvIzkuI3lj6/ku44gVGVzdCDph43mlrDpgInpmIjlgLzjgIIKCiMjIyBBU2xpYiDotLnnlKjlkozpooTop6MKCuWFreS7vVvljp/lp4vlnLrmma/mlofku7ZdKGh0dHBzOi8vZ2l0aHViLmNvbS9jb3NlYWwvYXNsaWJfZGF0YS90cmVlLzU1MWIyMmJlZWY4ZGYxN2RlNTkyODZiNDgyMmVmNzIwZTBhYTRkNmYvU0FUMTItSU5EVSnmjInlm7rlrprmj5DkuqTkuIvovb3lkI7pgJDpobnmoKHpqozjgIJb5qC85byP6K+05piOXShodHRwczovL2dpdGh1Yi5jb20vY29zZWFsL2FzbGliLXNwZWMvYmxvYi9tYXN0ZXIvZm9ybWF0Lm1kKeWMuuWIhueJueW+geOAgeS+nei1luOAgei/kOihjOeKtuaAgeWPiui0ueeUqOOAguS7peS4i+S6i+WunuS4jeiDvemdoOS4gOS4que7n+S4gOe8uuWkseWAvOWhq+WFheino+WGs+OAggoKLSAzNiwxNzcg5p2h5rGC6Kej5Zmo6K6w5b2V5ZCrIDE3LDkzNCDmnaHmiJDlip/lkowgMTgsMjQzIOadoei2heaXtuOAgjIwOSDpopjnmoQgMzEg5Liq5rGC6Kej5Zmo6YO95rKh5pyJ5oiQ5Yqf6K6w5b2V44CCCi0g6buY6K6k5q2l6aqk5pivIFByZeOAgUJhc2lj44CBS0xC44CBQ0fjgIJQcmUg5pyJIDM5IOadoemihOino++8jENHIOaciSA3NTYg5p2h5bSp5rqD44CCNDIg6aKY57y65YWo6YOo54m55b6B77yM5YW25LitIDM4IOmimOeUsSBQcmUg6aKE6Kej77yM5L2Z5LiLIDQg6aKY55qEIFByZSDnirbmgIHmnKrnn6XkuJTku6Pku7fnvLrlpLHjgIIKLSDov5kgNCDpopjnmoTpnZ7pu5jorqTmraXpqqQgbG9iam9pcyDmoIfkuLrpooTop6PkuJTlkITorqEgNTEyIOenku+8jOS9huivpeatpemqpOS+nei1liBQcmXvvIzkuI3og73nm7TmjqXlvZPpu5jorqTmraXpqqTlhY3otLnlrozmiJDjgILov5jpobvnoa7orqTnibnlvoHotLnjgIHlpLHotKXjgIHml6Dms5XmsYLop6PpopjkuI7pgInmi6nmiJbosIPluqbnmoTpqozor4Hlmajlj6PlvoTjgIIKLSDljp/lp4vlrozmlbTlrp7kvovmoIfor4bllK/kuIDjgILlj6rnnIvmlofku7bmnKvlkI3vvIzmnIkgMjA5IOS4quWQjeensOi3qOi2iuWOn+eUn+aKmO+8jOa2ieWPiiA0ODUg5p2h6K6w5b2V44CC6L+Z5Liq5pWw5a2X5LiO5YWo6LaF5pe26aKY5pWw5ben5ZCI55u45ZCM77yM5LiN6K+05piO6ZuG5ZCI55u45ZCM44CC5LiN6IO955Sx5ZCM5ZCN5o6o5pat5paH5Lu25YaF5a6555u45ZCM77yM5Lmf5pyq5pS55Yqo5aSW5oqY44CCCgojIyMgQk9QVEVTVCDnmoTmjqXlj6PkuI7lj4LogIPlt67lvIIKClvljp/ku6PooajphY3nva5dKGh0dHBzOi8vZ2l0aHViLmNvbS9pYnBzYS9wcm9qZWN0MS1ib3B0ZXN0L2Jsb2IvdjAuOS4wL2Jhc2VsaW5lcy9jb25maWcuanNvbinnu5nlh7ogMjAg5Liq5bu6562R5pe25q6157uE5ZCI77yM5ZCE6YWNIDMg5Liq55S15Lu344CC5bey5qCh6aqM5q+P5Zy65pe26ZKf44CBMTQg5qyh5o6o6L+b44CBMSDmrKHnu4jmraLmjqLmtYvkuI4gMTQg5Liq6K6h5pe25qC35pys44CC5b2S5qGj6LWwW+acrOWcsCBUZXN0Q2FzZSDot6/lvoRdKC4uL3Byb3RvY29scy9ib3B0ZXN0L1JFQURNRS5tZCnvvIznlKjkuo7lpITnkIbor6XniYjmnKzohJrmnKzlkozmjqXlj6PkvY3nva7lj4LmlbDkuI3kuIDoh7TnmoTpl67popjvvIzkuI3og73lvZPmiJAgUkVTVCDlu7bov5/lpI3njrDjgIIKCuWcqFvmjqfliLblhaXlj6NdKGh0dHBzOi8vZ2l0aHViLmNvbS9pYnBzYS9wcm9qZWN0MS1ib3B0ZXN0L2Jsb2IvdjAuOS4wL2V4YW1wbGVzL3B5dGhvbi9pbnRlcmZhY2UucHkp5Lit77yM5o6n5Yi25Zmo5YWI5Yid5aeL5YyW5oyH5Luk77yM5YaN5qC55o2u5o6o6L+b5ZCO55qE5rWL6YeP5pu05paw44CC5pyA5ZCO5LiA5qyh5o6n5Yi26K6h566X55So5LqO57uI5q2i6K+35rGC44CC6Iul5rWL5YmN6aKd5aSW5byA5pS+5Zy65pmv5Yid5aeL5YyW5Zue5YyF77yM6aaW5qyh5o6n5Yi25Y+v55So5L+h5oGv5Lya5pS55Y+Y44CCCgp8IOaguOafpeiMg+WbtCB8IOe7k+aenCB8CnwgLS0tIHwgLS0tIHwKfCDkuI7lkIzmrKHku7/nnJ/ljp/lp4vml6Xlv5fmoLjlr7kgfCA2MCDlnLrlnYfkuI7lhazlvIDlvZLmoaMgQ1NWIOS4gOiHtO+8jOaWsOacuuWZqOaXoOmcgOaXp+aXpeW/l+WNs+WPr+WkjeaguCBDU1YgfAp8IOS4juWumOaWueWPguiAg+aMieW7uuetkeOAgeaXpeacn+WSjOeUteS7t+mFjeWvuSB8IEZpdCAxOC8xOOOAgURldiAxNS8yMeOAgVRlc3QgMjEvMjHvvIzlkIjorqEgNTQvNjAgfAp8IOacquWMuemFjeeahCA2IOWcuiB8IOWQjOWxniBzaW5nbGV6b25lX2NvbW1lcmNpYWxfaHlkcm9uaWMg55qE5Lik5Liq6YeH5pqW5pe25q6177yM5ZCE5LiJ5qGj55S15Lu3IHwKfCDljLnphY3pobnnmoTlt67lvIIgfCDog73ogJcgS1BJIOacgOWkp+e7neWvueW3rue6piAwLjA5Mjc5Ne+8jOeDreS4jemAgue6piAwLjgzMDUwOe+8jOepuuawlOi0qOmHj+S4jemAgue6piA3OS4yODAxNDPjgILlkITnlKjljp/mjIfmoIfljZXkvY3jgIIgfAoK55uu5YmN5Y+q56Gu6K6k6ZSu5Yy56YWN5ZKM5a6e6ZmF5beu5YC877yM5pyq56Gu5a6a5beu5byC55qE5YWo6YOo5p2l5rqQ44CC5rKh5pyJ5pOF6K6+5a655beu5oiW6K6k5a6a5a6Y5pa5562J5Lu344CC6K+l5Lu75Yqh5bqU6YeN54K55aSN5qC46aaW5qyh6L6T5YWl44CB5o6n5Yi25Y+v55So5oCn44CB5beu5byC5Y6f5Zug5ZKM5Lik5qCL5rWL6K+V5bu6562R55qE57uT6K666L6555WM44CCCgojIyA1LiDmja7mraTmgI7moLflronmjpLkuIvkuIDmraUKCioq5bu66K6u5YWI5Zyo55uu5qCH5py65Zmo6aqM5pS25a6P5biD5bGA5ZKMIEJCT0LjgIIqKiDkuKTpobnmnInmmI7noa7ljp/lp4vkuqTkupLjgIHlj6/orqHmlbDnmoTooYzliqjlkozlkIzkuIDojIPlm7TnmoTljoblj7Llr7nnhafjgIJBbGNoZW15IOacgOiDveihpeWFheeKtuaAgeacuuWItu+8jOS9humcgOimgeS6i+WFiOivtOaYjuinhOW+i+eahOWumuS5ieOAglBCTyDlj6/ooaXlhYXnprvmlaPnu5PmnoTvvIzpnIDopoHmoLjlh4bnm67moIflsLrluqbjgILkuIrov7DmmK/lh4blpIfpobrluo/lu7rorq7vvIzkuI3nrYnkuo7mnIDnu4jmjpLlkI3miJbliKDpobnjgIIKCuWFtuS7luWFremhueS/neeVmeWOn+Wni+i3r+W+hOWSjOaguOafpeiEmuacrOOAgkhQTy1C44CBTTTjgIFBU2xpYiDlhYjop6PlhrPpqozor4HmiJbotLnnlKjlrprkuYnvvIxOQUIg5aSE55CG6ZiI5YC86L6555WM77yMQk9QVEVTVCDmoLjlr7nmjqfliLbmjqXlj6Plkozlj4LogIPlt67lvILvvIxNb3ZpZUxlbnMg56Gu6K6k5L+d55WZ55CG55Sx5LiO5aSW5oqY44CC5omA5pyJ5pS55Yqo5Z2H6ZyA5Zyo55yL5Yiw5pawIFRlc3Qg5oiQ57up5YmN5a6h5a6a44CC6L+Z6YeM5rKh5pyJ5qC55o2u5pen5oiQ57up6K6+5a6a5reY5rGw6ZiI5YC844CCCg==">下载 MD 主稿</a></div>
+<main><h1 id="section-1">
+十项任务的复现核查与小实验</h1>
+<p>
+<strong>最需要先解决的三件事</strong>　BBOB 必须在调用前执行上限。HPO-B 和 M4 的开发评分有真实的除零问题。Alchemy 能否称作换了规律，取决于把哪些关系算作规律。</p>
+<p>
+<a href="protocol.html">完整协议</a>　·　<a href="README.md">换机指南</a>　·　<a href="audit.lock.json">公开证据入口</a></p>
+<div class="metrics"><div class="metric"><div class="metric-label">宏布局</div><div class="metric-value">3,200 次</div><div class="metric-note">用原版随机搜索重新评价 Fit 与 Dev</div></div><div class="metric"><div class="metric-label">BBOB</div><div class="metric-value">1,440 例</div><div class="metric-note">按已确认的上限复算，逐例核对次数和首次命中</div></div><div class="metric"><div class="metric-label">Alchemy</div><div class="metric-value">140,000 步</div><div class="metric-note">回放官方参考动作，核对可见变化和奖励</div></div><div class="metric"><div class="metric-label">新模型实验</div><div class="metric-value">0 次</div><div class="metric-note">未调用付费模型，未启动正式比较</div></div></div><blockquote class="callout callout-important">
+<p>
+本页是宿主侧的工程与评分核查。没有新一轮 Agent 对照，也没有让新策略在 Test 上试跑。宿主为了核对划分、可评分性与历史结果，读取了必要的原始数据、部分留出元数据、既有预测、分数和参考记录。不能把它描述为“所有 Test 信息从未被读取”。这些资料绝不能随题发给参测者。</p>
+</blockquote>
+<h2 id="section-2">
+1. 十项任务分别验证到了哪一步</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>任务</th>
+<th>证据种类</th>
+<th>已核实</th>
+<th>正式运行还需关注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="evidence/macro.json">宏布局</a></td>
+<td>原实现重跑</td>
+<td>16 个非 Test 起点各新增 200 次，初末线长和各项分数与档案相同</td>
+<td>只有 4 张留出电路，分开呈现起点，按电路合并</td>
+</tr>
+<tr>
+<td><a href="evidence/bbob.json">BBOB</a></td>
+<td>原例程限额复算</td>
+<td>Fit 和 Dev 各实例截断后的评价数、首次命中或未命中一致</td>
+<td>旧的不限额成绩不能直接当作同预算对手</td>
+</tr>
+<tr>
+<td><a href="evidence/alchemy.json">Alchemy</a></td>
+<td>接口、状态表和真实动作回放</td>
+<td>核对 1,000 局初始观测、48,000 个状态作用组合和 700 局非 Test 回放</td>
+<td>仅药效相同与完整机制相同会得出不同留出结论</td>
+</tr>
+<tr>
+<td><a href="evidence/pbo.json">PBO</a></td>
+<td>枚举与两个 Fit 接口探针</td>
+<td>1,012 个实例身份与预算。外部目标与内部原值尺度不同</td>
+<td>原论文目标表、命中尺度。没有跑数亿次搜索</td>
+</tr>
+<tr>
+<td><a href="evidence/hpob.json">HPO-B</a></td>
+<td>真实数据和原生归一化</td>
+<td>完整三张元表，逐组合检查初始化、重复配置和异常值</td>
+<td>明确元验证是怎样参与训练的，不能直接重用 Test 评测器</td>
+</tr>
+<tr>
+<td><a href="evidence/boptest.json">BOPTEST</a></td>
+<td>原始配置、既有仿真日志与 CSV 交叉核对</td>
+<td>60 场、840 个推进步、60 个空终止回包</td>
+<td>只有 54 个官方参考键匹配，指标有差异。本次没有重启仿真</td>
+</tr>
+<tr>
+<td><a href="evidence/nab.json">NAB</a></td>
+<td>原评分器复算</td>
+<td>历史 ARTime 分数流只用 Dev 定阈值，三种偏好均得到有效 Test 结果</td>
+<td>固定阈值存在找不到原生评分行的边界情况</td>
+</tr>
+<tr>
+<td><a href="evidence/folds.json">ASlib</a></td>
+<td>原始矩阵、状态和外折</td>
+<td>1,167 题 × 31 个求解器，十个外折都核对过</td>
+<td>预解、缺特征、费用、崩溃及全超时处理未定</td>
+</tr>
+<tr>
+<td><a href="evidence/folds.json">MovieLens</a></td>
+<td>五份原始外折成员</td>
+<td>10 万个评分键完整分区，检查用户和电影冷启动</td>
+<td>无法称作全新用户迁移。首轮未选折号</td>
+</tr>
+<tr>
+<td><a href="evidence/m4.json">M4</a></td>
+<td>完整训练历史与 Naive2 复建</td>
+<td>10 万条序列，核对 1,277,717 个已发布的参照预测点</td>
+<td>Dev 的 4 条零尺度无法直接计算 MASE 和 OWA</td>
+</tr>
+</tbody>
+</table>
+</div><p>
+这些验证的强度不同。输入通过校验只说明文件与配置可定位。通过参考回放仍需验证新策略适配器、会话权限和完整评价流程。原版计分可复算，也不能据此断定发现规律会提分。</p>
+<h2 id="section-3">
+2. 哪种错误会真的改变成绩</h2>
+<h3 id="section-4">
+BBOB 的预算会改变达标数</h3>
+<p>
+用 COCO 原例程中的 Nelder–Mead，恢复已有示例的随机数状态和起点顺序，在每次原生调用之前检查 <code>100 × D</code>。每个 Fit 和 Dev 实例只执行一次原试验，额外终点评价与重复点也占额度。没有在 Test 上新求值。<a href="https://numbbo.github.io/coco-doc/experimental-setup/">官方实验说明</a>允许不同预算，统一硬上限是项目决定。</p>
+<div class="table-wrap" id="table-bbobhits"><table>
+<thead>
+<tr>
+<th>范围</th>
+<th style="text-align:right">旧轨迹达标</th>
+<th style="text-align:right">上限内达标</th>
+<th style="text-align:right">上限后才达标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fit 864 例</td>
+<td style="text-align:right">110</td>
+<td style="text-align:right">83</td>
+<td style="text-align:right">27</td>
+</tr>
+<tr>
+<td>Dev 576 例</td>
+<td style="text-align:right">77</td>
+<td style="text-align:right">61</td>
+<td style="text-align:right">16</td>
+</tr>
+<tr>
+<td>Test 720 例，仅读档</td>
+<td style="text-align:right">90</td>
+<td style="text-align:right">63</td>
+<td style="text-align:right">27</td>
+</tr>
+</tbody>
+</table>
+</div><figure class="chart"><figcaption>同一示例达到最终精度目标的实例数</figcaption><div class="legend"><span><i style="background:#1479bd"></i>旧轨迹达标</span><span><i style="background:#208254"></i>上限内达标</span></div><div class="chart-scroll"><svg viewBox="0 0 860 292" role="img" aria-label="同一示例达到最终精度目标的实例数"><title>同一示例达到最终精度目标的实例数</title><desc>数据表：bbobhits · 单位：例；完整数值见正文数据表。</desc><line x1="210.00" x2="210.00" y1="24" y2="267" stroke="#e2e8ef"/><text x="210.00" y="287.00" font-size="11" text-anchor="middle">0</text><line x1="347.50" x2="347.50" y1="24" y2="267" stroke="#e2e8ef"/><text x="347.50" y="287.00" font-size="11" text-anchor="middle">27.5</text><line x1="485.00" x2="485.00" y1="24" y2="267" stroke="#e2e8ef"/><text x="485.00" y="287.00" font-size="11" text-anchor="middle">55</text><line x1="622.50" x2="622.50" y1="24" y2="267" stroke="#e2e8ef"/><text x="622.50" y="287.00" font-size="11" text-anchor="middle">82.5</text><line x1="760.00" x2="760.00" y1="24" y2="267" stroke="#e2e8ef"/><text x="760.00" y="287.00" font-size="11" text-anchor="middle">110</text><text x="198.00" y="49.00" font-size="12" text-anchor="end">Fit 864 例</text><rect x="210.00" y="35" width="550.00" height="18" rx="3" fill="#1479bd"><title>Fit 864 例 · 旧轨迹达标: 110例</title></rect><text x="772.00" y="49.00" font-size="12" text-anchor="start">110</text><rect x="210.00" y="65" width="415.00" height="18" rx="3" fill="#208254"><title>Fit 864 例 · 上限内达标: 83例</title></rect><text x="772.00" y="79.00" font-size="12" text-anchor="start">83</text><text x="198.00" y="127.00" font-size="12" text-anchor="end">Dev 576 例</text><rect x="210.00" y="113" width="385.00" height="18" rx="3" fill="#1479bd"><title>Dev 576 例 · 旧轨迹达标: 77例</title></rect><text x="772.00" y="127.00" font-size="12" text-anchor="start">77</text><rect x="210.00" y="143" width="305.00" height="18" rx="3" fill="#208254"><title>Dev 576 例 · 上限内达标: 61例</title></rect><text x="772.00" y="157.00" font-size="12" text-anchor="start">61</text><text x="198.00" y="205.00" font-size="12" text-anchor="end">Test 720 例，仅读档</text><rect x="210.00" y="191" width="450.00" height="18" rx="3" fill="#1479bd"><title>Test 720 例，仅读档 · 旧轨迹达标: 90例</title></rect><text x="772.00" y="205.00" font-size="12" text-anchor="start">90</text><rect x="210.00" y="221" width="315.00" height="18" rx="3" fill="#208254"><title>Test 720 例，仅读档 · 上限内达标: 63例</title></rect><text x="772.00" y="235.00" font-size="12" text-anchor="start">63</text><line x1="210.00" x2="210.00" y1="24" y2="267" stroke="#8493a4"/></svg></div><div class="chart-meta">数据表：bbobhits · 单位：例</div></figure><p>
+<strong>在 Fit 和 Dev 中，实际用量从 3,198,469 次降到 1,739,554 次。</strong> 旧轨迹中 774 例超额，其中 43 例在上限之后才首次达到最终目标。按 10⁻⁸ 精度，旧历史共 187 例成功，截断后为 144 例。这是计数规则导致的变化。正式结果仍需保留原生多精度 ERT、ECDF 和未命中。</p>
+<p>
+核查使用<a href="../protocols/evidence/coco_bbob.csv">逐条旧记录</a>和原 COCO 观察器。对 1,440 例按实例键排序，把预算内首次命中次数或未命中的记录合成<a href="reference/bbob_observer.json">校验指纹</a>。新机器可直接复验这组记录是否一致。它没有证明每一步坐标逐位相等。Test 的 400 例超额及 27 例晚达标仅来自历史记录。</p>
+<h3 id="section-5">
+宏布局要先对齐题目范围</h3>
+<p>
+按<a href="https://github.com/lamda-bbo/agentic-bbo/tree/a93ba3fc1b53246a81646552f1af54881c349493">原版主面板</a>的起点和评分，用原始随机搜索、原始修复器与原始计分函数复算了 10 个 Fit 起点和 6 个 Dev 起点。通过进程内回调直连本地评分器，绕开不相关的在线服务依赖。16 个起点已有的 800 条初始观测只做读取与核对，未重复计入 3,200 次新增评价。</p>
+<p>
+下表由<a href="../protocols/evidence/agentic_bbo.csv">两种数值基线档案</a>和<a href="../transfer/index/macro.csv">电路划分</a>计算。同一电路先平均两个种子，再等权平均电路。Sobol 以及所有 Test 成绩均来自已有档案。</p>
+<div class="table-wrap" id="table-placement"><table>
+<thead>
+<tr>
+<th>范围</th>
+<th style="text-align:right">Random</th>
+<th style="text-align:right">Sobol</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全部 12 张</td>
+<td style="text-align:right">0.105987</td>
+<td style="text-align:right">0.105380</td>
+</tr>
+<tr>
+<td>Fit 5 张</td>
+<td style="text-align:right">0.068835</td>
+<td style="text-align:right">0.088395</td>
+</tr>
+<tr>
+<td>Dev 3 张</td>
+<td style="text-align:right">0.093560</td>
+<td style="text-align:right">0.097814</td>
+</tr>
+<tr>
+<td>Test 4 张</td>
+<td style="text-align:right">0.161748</td>
+<td style="text-align:right">0.132285</td>
+</tr>
+</tbody>
+</table>
+</div><figure class="chart"><figcaption>更换统计范围，原综合分也会变化</figcaption><div class="legend"><span><i style="background:#1479bd"></i>Random</span><span><i style="background:#208254"></i>Sobol</span></div><div class="chart-scroll"><svg viewBox="0 0 860 370" role="img" aria-label="更换统计范围，原综合分也会变化"><title>更换统计范围，原综合分也会变化</title><desc>数据表：placement · 单位：分；完整数值见正文数据表。</desc><line x1="210.00" x2="210.00" y1="24" y2="345" stroke="#e2e8ef"/><text x="210.00" y="365.00" font-size="11" text-anchor="middle">0</text><line x1="347.50" x2="347.50" y1="24" y2="345" stroke="#e2e8ef"/><text x="347.50" y="365.00" font-size="11" text-anchor="middle">0.040437</text><line x1="485.00" x2="485.00" y1="24" y2="345" stroke="#e2e8ef"/><text x="485.00" y="365.00" font-size="11" text-anchor="middle">0.080874</text><line x1="622.50" x2="622.50" y1="24" y2="345" stroke="#e2e8ef"/><text x="622.50" y="365.00" font-size="11" text-anchor="middle">0.121311</text><line x1="760.00" x2="760.00" y1="24" y2="345" stroke="#e2e8ef"/><text x="760.00" y="365.00" font-size="11" text-anchor="middle">0.161748</text><text x="198.00" y="49.00" font-size="12" text-anchor="end">全部 12 张</text><rect x="210.00" y="35" width="360.39" height="18" rx="3" fill="#1479bd"><title>全部 12 张 · Random: 0.105987分</title></rect><text x="772.00" y="49.00" font-size="12" text-anchor="start">0.105987</text><rect x="210.00" y="65" width="358.33" height="18" rx="3" fill="#208254"><title>全部 12 张 · Sobol: 0.10538分</title></rect><text x="772.00" y="79.00" font-size="12" text-anchor="start">0.10538</text><text x="198.00" y="127.00" font-size="12" text-anchor="end">Fit 5 张</text><rect x="210.00" y="113" width="234.06" height="18" rx="3" fill="#1479bd"><title>Fit 5 张 · Random: 0.068835分</title></rect><text x="772.00" y="127.00" font-size="12" text-anchor="start">0.068835</text><rect x="210.00" y="143" width="300.57" height="18" rx="3" fill="#208254"><title>Fit 5 张 · Sobol: 0.088395分</title></rect><text x="772.00" y="157.00" font-size="12" text-anchor="start">0.088395</text><text x="198.00" y="205.00" font-size="12" text-anchor="end">Dev 3 张</text><rect x="210.00" y="191" width="318.14" height="18" rx="3" fill="#1479bd"><title>Dev 3 张 · Random: 0.09356分</title></rect><text x="772.00" y="205.00" font-size="12" text-anchor="start">0.09356</text><rect x="210.00" y="221" width="332.60" height="18" rx="3" fill="#208254"><title>Dev 3 张 · Sobol: 0.097814分</title></rect><text x="772.00" y="235.00" font-size="12" text-anchor="start">0.097814</text><text x="198.00" y="283.00" font-size="12" text-anchor="end">Test 4 张</text><rect x="210.00" y="269" width="550.00" height="18" rx="3" fill="#1479bd"><title>Test 4 张 · Random: 0.161748分</title></rect><text x="772.00" y="283.00" font-size="12" text-anchor="start">0.161748</text><rect x="210.00" y="299" width="449.82" height="18" rx="3" fill="#208254"><title>Test 4 张 · Sobol: 0.132285分</title></rect><text x="772.00" y="313.00" font-size="12" text-anchor="start">0.132285</text><line x1="210.00" x2="210.00" y1="24" y2="345" stroke="#8493a4"/></svg></div><div class="chart-meta">数据表：placement · 单位：分</div></figure><p>
+仅把统计范围从全部电路换成四张 Test 电路，Random 就增加约 0.05576 分，期间没有训练。以后对照原论文应先在原范围复算，再将同一基线放到相同留出范围。不能直接把子集分与全量分的差归因于 Agent。</p>
+<h3 id="section-6">
+HPO-B 的名义上限和真实上限</h3>
+<p>
+<a href="https://github.com/machinelearningnuremberg/HPO-B/blob/f16c0c52c27ba4e928dd3ad648231726cb06a9ab/hpob_handler.py#L145-L182">原版离散程序</a>先用完整配对的目标范围归一化，初始配置从候选池移除。每次返回的是当前剩余池的下标。第一次建议后才检查是否已经最优，后面补齐的轨迹点不花查询。</p>
+<ul>
+<li>
+86 个测试组合各 5 套起点，合计 430 套，每套 5 个初始配置。以新增 100 次计，名义上限 43,000 次。</li>
+<li>
+其中 39 套起点已经含最高值，原实现仍要各走一次。其余 391 套按数据中可用行数和并列最大值核对后均能达到 100 次。因此新增上界为 39 × 1 ＋ 391 × 100 ＝ <strong>39,139</strong>。更早命中会进一步减少。</li>
+<li>
+三张元表均未发现配对内部完全相同的配置行。Test 的 46 个数据集标识中有 43 个出现在训练侧的其他搜索空间。可以说组合未见，不能说数据集全部未见。</li>
+</ul>
+<p>
+<a href="https://datasets-benchmarks-proceedings.neurips.cc/paper/2021/file/ec8956637a99787bd197eacd77acce5e-Paper-round2.pdf#page=6">原论文第 6 页</a>允许利用元训练表学习和元验证表调参。原生 <code>evaluate</code> 读取元测试表。Fit 有 6 个恒定目标组合，Dev 有 1 个，对该 Dev 表直接运行归一化会出现 26,989 个非有限值，影响 5 套起点。<strong>不能直接将 Test 接口改绑 Dev 并宣称原版有效。</strong> 可讨论由宿主使用元验证表审核方法，或另定开发交互与退化情况的规则，均不默认执行。</p>
+<h2 id="section-7">
+3. 哪些题真的换了规律</h2>
+<h3 id="section-8">
+Alchemy 的外观、药效和价值</h3>
+<p>
+<a href="https://github.com/google-deepmind/dm_alchemy/blob/68a26254b5c0f15e84fa0c15d66bf0c626ede8e0/dm_alchemy/symbolic_alchemy.py">官方符号接口</a>给的是 39 维浮点向量。每颗石头包含三个可见坐标、一个价值指示和一个使用标记。每瓶药剂包含种类编码和使用标记。价值指示不等于最终投入后的奖励。官方编码可以还原相应离散类别，不能把外观大小直接当连续物理尺寸。</p>
+<p>
+审查端对每局的机制枚举 8 种可见坐标和 6 种药剂的作用结果，用原生 GameState 逐一核对。“跨集合重复的关系”统计同时出现在任意两个或三个集合中的不同关系，包括仅在 Fit 和 Dev 之间重复的关系。最后两列以 Test 局数为单位。定义只用于审计旧拆分，不改变原有分组。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>机制的定义</th>
+<th style="text-align:right">全库不同关系</th>
+<th style="text-align:right">跨集合重复的关系</th>
+<th style="text-align:right">300 局 Test 中与训练侧重复</th>
+<th style="text-align:right">其中与 Fit 重复</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原始机制字段的序列化内容</td>
+<td style="text-align:right">920</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>坐标变化、可见价值及投入奖励</td>
+<td style="text-align:right">920</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>只看药剂如何改变坐标</td>
+<td style="text-align:right">712</td>
+<td style="text-align:right">89</td>
+<td style="text-align:right">96</td>
+<td style="text-align:right">72</td>
+</tr>
+</tbody>
+</table>
+</div><p>
+再用官方 <code>symbolic_baseline</code> 的事件记录回放 400 局 Fit 和 300 局 Dev。14 万次原生动作中核对了 74,962 次可见药剂作用和 7,203 次投入奖励，其余 57,835 次为空操作。各局总分和既有原生参考记录一致。可以支持“联合关系未见”的说法，不能声称所有药效都未见，也不能把宿主枚举出的机制交给参测者。</p>
+<h3 id="section-9">
+PBO 要区分函数、外部变换和分数尺度</h3>
+<p>
+<a href="https://arxiv.org/pdf/1912.09237#page=23">论文第 5.1 节</a>的多实例主实验含 23 × 4 × 11 ＝ 1,012 个位置。另有在实例 1 上各重复 11 次的变换对照，未纳入目前的主面板。<a href="https://github.com/IOHprofiler/IOHexperimenter/blob/v0.4.2/include/ioh/problem/pbo/pbo_problem.hpp#L12-L30">IOH 的实现</a>会按实例号变换输入或目标。同一长度与实例号在不同函数间可以复用外层变换。当前留出了函数，不能据此声称变换全部未见。</p>
+<p>
+用 Fit 的 OneMax、长度 16 和同一个全零输入作纯接口检查。实例 1 的内部值与返回值都为 0。实例 55 的内部值仍是 0，返回值为 205.1534546563。若直接用未变换目标 16 比较外部值，就会误判命中。内部值只供宿主验证。<a href="https://arxiv.org/pdf/1912.09237#page=26">论文表 1</a>对应选定算法在 64 和 625 维的参考目标，不能给所有维数直接套上库里的全局最优值。</p>
+<h3 id="section-10">
+MovieLens 的冷启动随输入范围变化</h3>
+<p>
+<a href="https://files.grouplens.org/datasets/movielens/ml-100k/README">官方五折</a>逐一检查，五个测试集合计覆盖 10 万个互不重复的用户与电影对。仅核对成员关系，未按评分或成绩选折。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>外折</th>
+<th>项目 Dev</th>
+<th style="text-align:right">正式原生历史中未见的 Test 用户</th>
+<th style="text-align:right">未见电影</th>
+<th style="text-align:right">涉及的评分</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>u1</td>
+<td>u2</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">32</td>
+</tr>
+<tr>
+<td>u2</td>
+<td>u3</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">34</td>
+<td style="text-align:right">36</td>
+</tr>
+<tr>
+<td>u3</td>
+<td>u4</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">36</td>
+</tr>
+<tr>
+<td>u4</td>
+<td>u5</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">22</td>
+<td style="text-align:right">27</td>
+</tr>
+<tr>
+<td>u5</td>
+<td>u1</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">36</td>
+</tr>
+</tbody>
+</table>
+</div><p>
+如果进入 Test 后仍只给 6 万条 Fit 历史，u4 会凭空多出 69 个“未见用户”。原版 8 万条历史里这些用户都出现过。必须让不同条件拥有同样的原生输入，不能把这个差异当成训练总结的作用。</p>
+<h2 id="section-11">
+4. 评分器和运行环境还存在哪些问题</h2>
+<h3 id="section-12">
+M4 的 Dev 为什么无法直接报 OWA</h3>
+<p>
+用<a href="https://github.com/Mcompetitions/M4-methods/tree/6c1067e5a57161249b17289a565178dc7a3fb3ca/Dataset/Train">原训练历史</a>和<a href="https://github.com/Mcompetitions/M4-methods/blob/6c1067e5a57161249b17289a565178dc7a3fb3ca/Benchmarks%20and%20Evaluation.R">竞赛评测代码</a>检查。每条序列将训练段末一个预测窗口前移给 Dev。按相应季节滞后计算历史平均绝对差，这个数是 MASE 的分母。前移后有 4 条分母为零。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>频率</th>
+<th style="text-align:right">序列数</th>
+<th style="text-align:right">Dev 窗口长度</th>
+<th style="text-align:right">零分母序列</th>
+<th style="text-align:right">参照预测产生的无穷项</th>
+<th style="text-align:right">未定义项</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>年</td>
+<td style="text-align:right">23,000</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>季</td>
+<td style="text-align:right">24,000</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>月</td>
+<td style="text-align:right">48,000</td>
+<td style="text-align:right">18</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>周</td>
+<td style="text-align:right">359</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>日</td>
+<td style="text-align:right">4,227</td>
+<td style="text-align:right">14</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>小时</td>
+<td style="text-align:right">414</td>
+<td style="text-align:right">48</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>合计</td>
+<td style="text-align:right">100,000</td>
+<td style="text-align:right">各频率不同</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">28</td>
+<td style="text-align:right">6</td>
+</tr>
+</tbody>
+</table>
+</div><p>
+在完整原训练历史上，上述 10 万条序列的分母都非零。问题出在项目 Dev 的时间前移。NumPy 复建的 Naive2 与已发布参照的 1,277,717 个预测值相比，最大绝对差约 0.00004987。尝试按 10 位有效数字显示后仍有 362 项不完全相等，不能断言全由舍入引起。未打开官方 Test 目标文件。</p>
+<p>
+目前只记录 Dev 参照的 sMAPE 数值检查。整体 MASE 与 OWA 留空。删去退化序列、加平滑常数、用其他分数代替或仅反馈一部分指标都会改变开发协议，必须先决定。原 Test 指标保持不变。</p>
+<h3 id="section-13">
+NAB 的固定阈值</h3>
+<p>
+对原始 ARTime 输出，先用 18 条 Dev 流的 60,016 个时间点校准各偏好，再对 17 条 Test 流的 228,192 个时间点和 52 个窗口复算。宿主读取官方窗口文件，但阈值搜索只使用 Dev 条目。空检测器和完美参照均限同一 Test 范围。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>偏好</th>
+<th style="text-align:right">该档案在 Dev 选出的阈值</th>
+<th style="text-align:right">Test 原始分</th>
+<th style="text-align:right">空检测器</th>
+<th style="text-align:right">完美参照</th>
+<th style="text-align:right">归一化分</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>标准</td>
+<td style="text-align:right">0.401887</td>
+<td style="text-align:right">25.102468</td>
+<td style="text-align:right">−52</td>
+<td style="text-align:right">52</td>
+<td style="text-align:right">74.136989</td>
+</tr>
+<tr>
+<td>少漏报</td>
+<td style="text-align:right">0.401887</td>
+<td style="text-align:right">20.102468</td>
+<td style="text-align:right">−104</td>
+<td style="text-align:right">52</td>
+<td style="text-align:right">79.552864</td>
+</tr>
+<tr>
+<td>少误报</td>
+<td style="text-align:right">0.401887</td>
+<td style="text-align:right">15.199929</td>
+<td style="text-align:right">−52</td>
+<td style="text-align:right">52</td>
+<td style="text-align:right">64.615317</td>
+</tr>
+</tbody>
+</table>
+</div><p>
+三项阈值恰好相同，仅属于这条历史预测记录。新策略需各自在 Dev 校准。全库存在 49 个重复时间戳的额外行，分别是 Fit 24、Dev 2、Test 23，Test 还出现一次时间回退。排序或按时间去重会改变输入，沿用原始行序。</p>
+<p>
+<a href="https://github.com/numenta/NAB/blob/ea702d75cc2258d9d7dd35ca8e5e2539d71f3140/nab/sweeper.py#L297-L312">原评分器</a>遇到某些低于全文件可评分值的锁定阈值时没有匹配行。软件反例用 10 行固定输入、恒定分数 0.6、阈值 0.4、空窗口，确实返回空行。以上数字只用于复现程序异常，未应用在任何评测题上。历史 ARTime 没有触发。若正式触发，记录技术异常，不可从 Test 重新选阈值。</p>
+<h3 id="section-14">
+ASlib 费用和预解</h3>
+<p>
+六份<a href="https://github.com/coseal/aslib_data/tree/551b22beef8df17de59286b4822ef720e0aa4d6f/SAT12-INDU">原始场景文件</a>按固定提交下载后逐项校验。<a href="https://github.com/coseal/aslib-spec/blob/master/format.md">格式说明</a>区分特征、依赖、运行状态及费用。以下事实不能靠一个统一缺失值填充解决。</p>
+<ul>
+<li>
+36,177 条求解器记录含 17,934 条成功和 18,243 条超时。209 题的 31 个求解器都没有成功记录。</li>
+<li>
+默认步骤是 Pre、Basic、KLB、CG。Pre 有 39 条预解，CG 有 756 条崩溃。42 题缺全部特征，其中 38 题由 Pre 预解，余下 4 题的 Pre 状态未知且代价缺失。</li>
+<li>
+这 4 题的非默认步骤 lobjois 标为预解且各计 512 秒，但该步骤依赖 Pre，不能直接当默认步骤免费完成。还须确认特征费、失败、无法求解题与选择或调度的验证器口径。</li>
+<li>
+原始完整实例标识唯一。只看文件末名，有 209 个名称跨越原生折，涉及 485 条记录。这个数字与全超时题数巧合相同，不说明集合相同。不能由同名推断文件内容相同，也未改动外折。</li>
+</ul>
+<h3 id="section-15">
+BOPTEST 的接口与参考差异</h3>
+<p>
+<a href="https://github.com/ibpsa/project1-boptest/blob/v0.9.0/baselines/config.json">原代表配置</a>给出 20 个建筑时段组合，各配 3 个电价。已校验每场时钟、14 次推进、1 次终止探测与 14 个计时样本。归档走<a href="../protocols/boptest/README.md">本地 TestCase 路径</a>，用于处理该版本脚本和接口位置参数不一致的问题，不能当成 REST 延迟复现。</p>
+<p>
+在<a href="https://github.com/ibpsa/project1-boptest/blob/v0.9.0/examples/python/interface.py">控制入口</a>中，控制器先初始化指令，再根据推进后的测量更新。最后一次控制计算用于终止请求。若测前额外开放场景初始化回包，首次控制可用信息会改变。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>核查范围</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>与同次仿真原始日志核对</td>
+<td>60 场均与公开归档 CSV 一致，新机器无需旧日志即可复核 CSV</td>
+</tr>
+<tr>
+<td>与官方参考按建筑、日期和电价配对</td>
+<td>Fit 18/18、Dev 15/21、Test 21/21，合计 54/60</td>
+</tr>
+<tr>
+<td>未匹配的 6 场</td>
+<td>同属 singlezone_commercial_hydronic 的两个采暖时段，各三档电价</td>
+</tr>
+<tr>
+<td>匹配项的差异</td>
+<td>能耗 KPI 最大绝对差约 0.092795，热不适约 0.830509，空气质量不适约 79.280143。各用原指标单位。</td>
+</tr>
+</tbody>
+</table>
+</div><p>
+目前只确认键匹配和实际差值，未确定差异的全部来源。没有擅设容差或认定官方等价。该任务应重点复核首次输入、控制可用性、差异原因和两栋测试建筑的结论边界。</p>
+<h2 id="section-16">
+5. 据此怎样安排下一步</h2>
+<p>
+<strong>建议先在目标机器验收宏布局和 BBOB。</strong> 两项有明确原始交互、可计数的行动和同一范围的历史对照。Alchemy 最能补充状态机制，但需要事先说明规律的定义。PBO 可补充离散结构，需要核准目标尺度。上述是准备顺序建议，不等于最终排名或删项。</p>
+<p>
+其他六项保留原始路径和核查脚本。HPO-B、M4、ASlib 先解决验证或费用定义，NAB 处理阈值边界，BOPTEST 核对控制接口和参考差异，MovieLens 确认保留理由与外折。所有改动均需在看到新 Test 成绩前审定。这里没有根据旧成绩设定淘汰阈值。</p>
+</main>
+<nav aria-label="报告目录"><details><summary>报告目录</summary><ul><li><a href="#section-2">1. 十项任务分别验证到了哪一步</a></li><li><a href="#section-3">2. 哪种错误会真的改变成绩</a></li><li><a href="#section-4">BBOB 的预算会改变达标数</a></li><li><a href="#section-5">宏布局要先对齐题目范围</a></li><li><a href="#section-6">HPO-B 的名义上限和真实上限</a></li><li><a href="#section-7">3. 哪些题真的换了规律</a></li><li><a href="#section-8">Alchemy 的外观、药效和价值</a></li><li><a href="#section-9">PBO 要区分函数、外部变换和分数尺度</a></li><li><a href="#section-10">MovieLens 的冷启动随输入范围变化</a></li><li><a href="#section-11">4. 评分器和运行环境还存在哪些问题</a></li><li><a href="#section-12">M4 的 Dev 为什么无法直接报 OWA</a></li><li><a href="#section-13">NAB 的固定阈值</a></li><li><a href="#section-14">ASlib 费用和预解</a></li><li><a href="#section-15">BOPTEST 的接口与参考差异</a></li><li><a href="#section-16">5. 据此怎样安排下一步</a></li></ul></details></nav>
+<footer>由 verification.md 生成 · 主稿 SHA-256 ad0ad11a2ccf7fce<br>编辑 Markdown 后重新生成 HTML，正文、表格与图表同步更新。</footer>
+</body>
+</html>

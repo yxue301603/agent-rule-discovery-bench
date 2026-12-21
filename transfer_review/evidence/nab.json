@@ -1,0 +1,59 @@
+{
+  "archive_sha256": "560c86161cdbd487a52f8e1050f7c4129744d862bcbd9d985a4fe8cf8f788bd5",
+  "dev_points": 60016,
+  "dev_streams": 18,
+  "members_sha256": "929864ce728b3cf947f4d720285655d0bb6e06ba24047abecd35873c8ebc758b",
+  "missing_score_on_archived_test": false,
+  "missing_score_reproduced_on_unit_fixture": true,
+  "original_row_order_unchanged": {
+    "dev": {
+      "backwards_steps": 0,
+      "checked_streams": 18,
+      "repeated_timestamps_beyond_first": 2,
+      "streams_with_repeated_timestamps": 2
+    },
+    "fit": {
+      "backwards_steps": 0,
+      "checked_streams": 23,
+      "repeated_timestamps_beyond_first": 24,
+      "streams_with_repeated_timestamps": 4
+    },
+    "test": {
+      "backwards_steps": 1,
+      "checked_streams": 17,
+      "repeated_timestamps_beyond_first": 23,
+      "streams_with_repeated_timestamps": 2
+    }
+  },
+  "profiles": {
+    "reward_low_FN_rate": {
+      "dev_threshold": 0.401887,
+      "normalized": 79.5528642119229,
+      "null": -104.0,
+      "perfect": 52.0,
+      "raw": 20.10246817059971,
+      "test_windows": 52
+    },
+    "reward_low_FP_rate": {
+      "dev_threshold": 0.401887,
+      "normalized": 64.6153168879007,
+      "null": -52.0,
+      "perfect": 52.0,
+      "raw": 15.19992956341673,
+      "test_windows": 52
+    },
+    "standard": {
+      "dev_threshold": 0.401887,
+      "normalized": 74.13698862557663,
+      "null": -52.0,
+      "perfect": 52.0,
+      "raw": 25.10246817059971,
+      "test_windows": 52
+    }
+  },
+  "source": "Archived ARTime outputs, only Dev calibrated, not an Agent result.",
+  "sweeper_sha256": "281b616a795d17ae517d048a48da2b75db247f7b691b6761f724bd12d8f85255",
+  "task": "nab",
+  "test_points": 228192,
+  "test_streams": 17
+}

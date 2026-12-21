@@ -1,0 +1,601 @@
+{
+  "aslib": {
+    "all_missing_by_pre": {
+      "presolved": 38,
+      "unknown": 4
+    },
+    "cases_presolved_in_pre_and_no_ok_solver": 0,
+    "cases_without_ok_solver": 209,
+    "cutoff": 1200,
+    "folds": [
+      {
+        "dev": 351,
+        "dev_folds": [
+          2,
+          3,
+          4
+        ],
+        "fit": 700,
+        "fit_folds": [
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "outer": 1,
+        "test": 116
+      },
+      {
+        "dev": 350,
+        "dev_folds": [
+          3,
+          4,
+          5
+        ],
+        "fit": 700,
+        "fit_folds": [
+          1,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "outer": 2,
+        "test": 117
+      },
+      {
+        "dev": 350,
+        "dev_folds": [
+          4,
+          5,
+          6
+        ],
+        "fit": 700,
+        "fit_folds": [
+          1,
+          2,
+          7,
+          8,
+          9,
+          10
+        ],
+        "outer": 3,
+        "test": 117
+      },
+      {
+        "dev": 349,
+        "dev_folds": [
+          5,
+          6,
+          7
+        ],
+        "fit": 701,
+        "fit_folds": [
+          1,
+          2,
+          3,
+          8,
+          9,
+          10
+        ],
+        "outer": 4,
+        "test": 117
+      },
+      {
+        "dev": 350,
+        "dev_folds": [
+          6,
+          7,
+          8
+        ],
+        "fit": 701,
+        "fit_folds": [
+          1,
+          2,
+          3,
+          4,
+          9,
+          10
+        ],
+        "outer": 5,
+        "test": 116
+      },
+      {
+        "dev": 350,
+        "dev_folds": [
+          7,
+          8,
+          9
+        ],
+        "fit": 700,
+        "fit_folds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          10
+        ],
+        "outer": 6,
+        "test": 117
+      },
+      {
+        "dev": 351,
+        "dev_folds": [
+          8,
+          9,
+          10
+        ],
+        "fit": 700,
+        "fit_folds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "outer": 7,
+        "test": 116
+      },
+      {
+        "dev": 350,
+        "dev_folds": [
+          1,
+          9,
+          10
+        ],
+        "fit": 700,
+        "fit_folds": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "outer": 8,
+        "test": 117
+      },
+      {
+        "dev": 350,
+        "dev_folds": [
+          1,
+          2,
+          10
+        ],
+        "fit": 700,
+        "fit_folds": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "outer": 9,
+        "test": 117
+      },
+      {
+        "dev": 350,
+        "dev_folds": [
+          1,
+          2,
+          3
+        ],
+        "fit": 700,
+        "fit_folds": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "outer": 10,
+        "test": 117
+      }
+    ],
+    "per_step": {
+      "Basic": {
+        "all_features_missing_by_status": {
+          "presolved": 1,
+          "unknown": 42
+        },
+        "columns": 14,
+        "missing_cost_by_status": {
+          "unknown": 42
+        },
+        "requires": [
+          "Pre"
+        ],
+        "status": {
+          "ok": 1124,
+          "presolved": 1,
+          "unknown": 42
+        }
+      },
+      "CG": {
+        "all_features_missing_by_status": {
+          "crash": 756,
+          "unknown": 42
+        },
+        "columns": 10,
+        "missing_cost_by_status": {
+          "unknown": 42
+        },
+        "requires": [
+          "Pre"
+        ],
+        "status": {
+          "crash": 756,
+          "ok": 369,
+          "unknown": 42
+        }
+      },
+      "DIAMETER": {
+        "all_features_missing_by_status": {
+          "unknown": 43
+        },
+        "columns": 5,
+        "missing_cost_by_status": {
+          "unknown": 43
+        },
+        "requires": [
+          "Pre"
+        ],
+        "status": {
+          "ok": 1124,
+          "unknown": 43
+        }
+      },
+      "KLB": {
+        "all_features_missing_by_status": {
+          "presolved": 1,
+          "unknown": 42
+        },
+        "columns": 20,
+        "missing_cost_by_status": {
+          "unknown": 42
+        },
+        "requires": [
+          "Pre"
+        ],
+        "status": {
+          "ok": 1124,
+          "presolved": 1,
+          "unknown": 42
+        }
+      },
+      "Pre": {
+        "all_features_missing_by_status": {
+          "presolved": 39,
+          "unknown": 4
+        },
+        "columns": 6,
+        "missing_cost_by_status": {
+          "unknown": 4
+        },
+        "requires": [],
+        "status": {
+          "ok": 1124,
+          "presolved": 39,
+          "unknown": 4
+        }
+      },
+      "cl": {
+        "all_features_missing_by_status": {
+          "unknown": 43
+        },
+        "columns": 18,
+        "missing_cost_by_status": {
+          "unknown": 43
+        },
+        "requires": [
+          "Pre"
+        ],
+        "status": {
+          "ok": 1124,
+          "unknown": 43
+        }
+      },
+      "lobjois": {
+        "all_features_missing_by_status": {
+          "presolved": 4,
+          "unknown": 39
+        },
+        "columns": 2,
+        "missing_cost_by_status": {
+          "unknown": 39
+        },
+        "requires": [
+          "Pre"
+        ],
+        "status": {
+          "ok": 1124,
+          "presolved": 4,
+          "unknown": 39
+        }
+      },
+      "ls_gsat": {
+        "all_features_missing_by_status": {
+          "unknown": 43
+        },
+        "columns": 11,
+        "missing_cost_by_status": {
+          "unknown": 43
+        },
+        "requires": [
+          "Pre"
+        ],
+        "status": {
+          "ok": 1124,
+          "unknown": 43
+        }
+      },
+      "ls_saps": {
+        "all_features_missing_by_status": {
+          "unknown": 43
+        },
+        "columns": 11,
+        "missing_cost_by_status": {
+          "unknown": 43
+        },
+        "requires": [
+          "Pre"
+        ],
+        "status": {
+          "ok": 1124,
+          "unknown": 43
+        }
+      },
+      "sp": {
+        "all_features_missing_by_status": {
+          "unknown": 43
+        },
+        "columns": 18,
+        "missing_cost_by_status": {
+          "unknown": 43
+        },
+        "requires": [
+          "Pre"
+        ],
+        "status": {
+          "ok": 1124,
+          "unknown": 43
+        }
+      }
+    },
+    "recommended_default_steps_in_description": [
+      "Pre",
+      "Basic",
+      "KLB",
+      "CG"
+    ],
+    "records_with_such_names": 485,
+    "same_basename_across_folds": 209,
+    "scenario_sha256": {
+      "SAT12-INDU_algorithm_runs.arff": "50407374c921be8e1108906716a8f27f910ea88f2e2a0a2ba6b87d92f358d19f",
+      "SAT12-INDU_cv.arff": "ae7e70ebd1b4d9eca3213557f4ad962ded79c1330f9001c1041063f6df091ff7",
+      "SAT12-INDU_description.txt": "acd630268ca455085e8af638a9fefb963b2363fbe1a1ac57224e401313592662",
+      "SAT12-INDU_feature_costs.arff": "dc1eaea462cf199ce298f28e2fa4eed1f3a942b3a76e3dfaf36793f514687824",
+      "SAT12-INDU_feature_runstatus.arff": "155372e99481b782ddf5c8a2c9410d52f986edc7c2610517dd1d46747618c0e2",
+      "SAT12-INDU_feature_values.arff": "7f1a82e75de8acd065a54be1c7f6b09f32240fa28d580028edc1c9833f4e9c50"
+    },
+    "solver_run_status": {
+      "ok": 17934,
+      "timeout": 18243
+    },
+    "source": "SAT12-INDU original description and ARFF. No imputation, filtering, or scoring.",
+    "unknown_pre_cost_missing": 4,
+    "unknown_pre_lobjois_costs": [
+      512.0,
+      512.0,
+      512.0,
+      512.0
+    ],
+    "unknown_pre_other_steps": {
+      "Basic": {
+        "unknown": 4
+      },
+      "CG": {
+        "unknown": 4
+      },
+      "DIAMETER": {
+        "unknown": 4
+      },
+      "KLB": {
+        "unknown": 4
+      },
+      "Pre": {
+        "unknown": 4
+      },
+      "cl": {
+        "unknown": 4
+      },
+      "lobjois": {
+        "presolved": 4
+      },
+      "ls_gsat": {
+        "unknown": 4
+      },
+      "ls_saps": {
+        "unknown": 4
+      },
+      "sp": {
+        "unknown": 4
+      }
+    }
+  },
+  "movielens": {
+    "folds": [
+      {
+        "dev": 20000,
+        "dev_folds": [
+          2
+        ],
+        "dev_vs_fit": {
+          "ratings_for_unseen_movies": 50,
+          "ratings_for_unseen_users": 0,
+          "unseen_movies": 45,
+          "unseen_users": 0
+        },
+        "fit": 60000,
+        "fit_folds": [
+          3,
+          4,
+          5
+        ],
+        "outer": 1,
+        "test": 20000,
+        "test_vs_fit": {
+          "ratings_for_unseen_movies": 48,
+          "ratings_for_unseen_users": 0,
+          "unseen_movies": 43,
+          "unseen_users": 0
+        },
+        "test_vs_train": {
+          "ratings_for_unseen_movies": 32,
+          "ratings_for_unseen_users": 0,
+          "unseen_movies": 32,
+          "unseen_users": 0
+        }
+      },
+      {
+        "dev": 20000,
+        "dev_folds": [
+          3
+        ],
+        "dev_vs_fit": {
+          "ratings_for_unseen_movies": 48,
+          "ratings_for_unseen_users": 0,
+          "unseen_movies": 41,
+          "unseen_users": 0
+        },
+        "fit": 60000,
+        "fit_folds": [
+          1,
+          4,
+          5
+        ],
+        "outer": 2,
+        "test": 20000,
+        "test_vs_fit": {
+          "ratings_for_unseen_movies": 45,
+          "ratings_for_unseen_users": 0,
+          "unseen_movies": 43,
+          "unseen_users": 0
+        },
+        "test_vs_train": {
+          "ratings_for_unseen_movies": 36,
+          "ratings_for_unseen_users": 0,
+          "unseen_movies": 34,
+          "unseen_users": 0
+        }
+      },
+      {
+        "dev": 20000,
+        "dev_folds": [
+          4
+        ],
+        "dev_vs_fit": {
+          "ratings_for_unseen_movies": 39,
+          "ratings_for_unseen_users": 0,
+          "unseen_movies": 33,
+          "unseen_users": 0
+        },
+        "fit": 60000,
+        "fit_folds": [
+          1,
+          2,
+          5
+        ],
+        "outer": 3,
+        "test": 20000,
+        "test_vs_fit": {
+          "ratings_for_unseen_movies": 49,
+          "ratings_for_unseen_users": 0,
+          "unseen_movies": 43,
+          "unseen_users": 0
+        },
+        "test_vs_train": {
+          "ratings_for_unseen_movies": 36,
+          "ratings_for_unseen_users": 0,
+          "unseen_movies": 32,
+          "unseen_users": 0
+        }
+      },
+      {
+        "dev": 20000,
+        "dev_folds": [
+          5
+        ],
+        "dev_vs_fit": {
+          "ratings_for_unseen_movies": 47,
+          "ratings_for_unseen_users": 4607,
+          "unseen_movies": 43,
+          "unseen_users": 69
+        },
+        "fit": 60000,
+        "fit_folds": [
+          1,
+          2,
+          3
+        ],
+        "outer": 4,
+        "test": 20000,
+        "test_vs_fit": {
+          "ratings_for_unseen_movies": 43,
+          "ratings_for_unseen_users": 2961,
+          "unseen_movies": 33,
+          "unseen_users": 69
+        },
+        "test_vs_train": {
+          "ratings_for_unseen_movies": 27,
+          "ratings_for_unseen_users": 0,
+          "unseen_movies": 22,
+          "unseen_users": 0
+        }
+      },
+      {
+        "dev": 20000,
+        "dev_folds": [
+          1
+        ],
+        "dev_vs_fit": {
+          "ratings_for_unseen_movies": 47,
+          "ratings_for_unseen_users": 0,
+          "unseen_movies": 44,
+          "unseen_users": 0
+        },
+        "fit": 60000,
+        "fit_folds": [
+          2,
+          3,
+          4
+        ],
+        "outer": 5,
+        "test": 20000,
+        "test_vs_fit": {
+          "ratings_for_unseen_movies": 53,
+          "ratings_for_unseen_users": 0,
+          "unseen_movies": 44,
+          "unseen_users": 0
+        },
+        "test_vs_train": {
+          "ratings_for_unseen_movies": 36,
+          "ratings_for_unseen_users": 0,
+          "unseen_movies": 32,
+          "unseen_users": 0
+        }
+      }
+    ],
+    "membership": "User and item IDs only",
+    "source_sha256": "50d2a982c66986937beb9ffb3aa76efe955bf3d5c6b761f4e3a7cd717c6a3229",
+    "task": "movielens"
+  },
+  "selected": null
+}

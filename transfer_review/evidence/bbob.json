@@ -1,0 +1,58 @@
+{
+  "archive_only": {
+    "dev": {
+      "first_hit_too_late": 16,
+      "first_hit_within_cap": 61,
+      "instances": 576,
+      "matched_first_hit_or_miss": 576,
+      "over_cap": 305
+    },
+    "fit": {
+      "first_hit_too_late": 27,
+      "first_hit_within_cap": 83,
+      "instances": 864,
+      "matched_first_hit_or_miss": 864,
+      "over_cap": 469
+    },
+    "test": {
+      "first_hit_too_late": 27,
+      "first_hit_within_cap": 63,
+      "instances": 720,
+      "over_cap": 400
+    }
+  },
+  "executed": {
+    "dev": {
+      "blocked_extra_call": 305,
+      "cap_total": 768000,
+      "completed_with_final_evaluation": 271,
+      "instances": 576,
+      "native_evaluations": 697229,
+      "original_evaluations": 1282396,
+      "original_hits": 77,
+      "reached_target": 61
+    },
+    "fit": {
+      "blocked_extra_call": 469,
+      "cap_total": 1152000,
+      "completed_with_final_evaluation": 395,
+      "instances": 864,
+      "native_evaluations": 1042325,
+      "original_evaluations": 1916073,
+      "original_hits": 110,
+      "reached_target": 83
+    }
+  },
+  "fresh_test_calls": 0,
+  "solver": "scipy.optimize.fmin",
+  "source_sha256": "baaba378c73893a0627f797f28d6d58df763473191f524602b28f4840c0a1529",
+  "target_delta": 1e-08,
+  "task": "bbob",
+  "updates": "approved 100D cap, one original Nelder-Mead trial per Fit/Dev case",
+  "versions": {
+    "coco-experiment": "2.8.4",
+    "cocopp": "2.9.5",
+    "numpy": "2.5.5",
+    "scipy": "1.16.3"
+  }
+}

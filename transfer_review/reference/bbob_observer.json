@@ -1,0 +1,24 @@
+{
+  "capped_fit_dev_sha256": "a2a489b33bee6579a9bff6a6b71e2fc79727a02de0090f0f5011803769b5eb04",
+  "counts": {
+    "dev": {
+      "first_hit_too_late": 16,
+      "first_hit_within_cap": 61,
+      "instances": 576,
+      "over_cap": 305
+    },
+    "fit": {
+      "first_hit_too_late": 27,
+      "first_hit_within_cap": 83,
+      "instances": 864,
+      "over_cap": 469
+    },
+    "test": {
+      "first_hit_too_late": 27,
+      "first_hit_within_cap": 63,
+      "instances": 720,
+      "over_cap": 400
+    }
+  },
+  "raw_sha256": "9205df4210702a0990c5b114eef8ae0438220a40727e2d0b673ef5dfaa6ea667"
+}

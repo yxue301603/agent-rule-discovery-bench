@@ -1,0 +1,72 @@
+{
+  "archive_sha256": "c0d5f320a7626e3f07eb5e4b3b208284cb0a848f8ea1c259d6f4d9b70302002c",
+  "by_part": {
+    "dev": {
+      "advances": 294,
+      "matched_published_key": 15,
+      "scenarios": 21,
+      "terminal_probes": 21
+    },
+    "fit": {
+      "advances": 252,
+      "matched_published_key": 18,
+      "scenarios": 18,
+      "terminal_probes": 18
+    },
+    "test": {
+      "advances": 294,
+      "matched_published_key": 21,
+      "scenarios": 21,
+      "terminal_probes": 21
+    }
+  },
+  "difference_to_published_where_available": {
+    "cost_tot": {
+      "exact": 0,
+      "max_abs_difference": 0.022289574744188023,
+      "pairs": 54
+    },
+    "emis_tot": {
+      "exact": 0,
+      "max_abs_difference": 0.004957473003256441,
+      "pairs": 54
+    },
+    "ener_tot": {
+      "exact": 0,
+      "max_abs_difference": 0.09279480730567258,
+      "pairs": 54
+    },
+    "idis_tot": {
+      "exact": 27,
+      "max_abs_difference": 79.28014322011768,
+      "pairs": 54
+    },
+    "pele_tot": {
+      "exact": 0,
+      "max_abs_difference": 1.7236618852778385e-06,
+      "pairs": 54
+    },
+    "pgas_tot": {
+      "exact": 0,
+      "max_abs_difference": 3.6824873255666968e-06,
+      "pairs": 27
+    },
+    "tdis_tot": {
+      "exact": 0,
+      "max_abs_difference": 0.8305088440234023,
+      "pairs": 54
+    }
+  },
+  "fresh_simulations": 0,
+  "interpretation": "Frozen CSV checked against source schedule. Published reference keys are not proof of KPI equality. Timing excluded from reference comparison.",
+  "task": "boptest",
+  "unavailable_reference_keys": [
+    "singlezone_commercial_hydronic/peak_heat_day/constant",
+    "singlezone_commercial_hydronic/peak_heat_day/dynamic",
+    "singlezone_commercial_hydronic/peak_heat_day/highly_dynamic",
+    "singlezone_commercial_hydronic/typical_heat_day/constant",
+    "singlezone_commercial_hydronic/typical_heat_day/dynamic",
+    "singlezone_commercial_hydronic/typical_heat_day/highly_dynamic"
+  ],
+  "version": "v0.9.0"
+}

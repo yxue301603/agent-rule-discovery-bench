@@ -1,0 +1,72 @@
+{
+  "constant_group_sizes": {
+    "dev": [
+      26989
+    ],
+    "fit": [
+      11,
+      41,
+      483,
+      992,
+      998,
+      3986
+    ],
+    "test": []
+  },
+  "evaluator_reads": "meta_test_data",
+  "interface_default": 10,
+  "method": "HPOBHandler.normalize",
+  "repository_example": 100,
+  "splits": {
+    "dev": {
+      "combinations": 91,
+      "configurations": 1180786,
+      "constant": 1,
+      "duplicate_config_rows": 0,
+      "fewer_than_105": 0,
+      "flat_inits": 5,
+      "no_remaining": 0,
+      "nonfinite_groups": 1,
+      "nonfinite_values": 26989,
+      "nonflat_starts_at_best": 60,
+      "starting_sets": 455,
+      "strict_errors": 1
+    },
+    "fit": {
+      "combinations": 758,
+      "configurations": 3279050,
+      "constant": 6,
+      "duplicate_config_rows": 0,
+      "fewer_than_105": 77,
+      "flat_inits": 30,
+      "no_remaining": 0,
+      "nonfinite_groups": 6,
+      "nonfinite_values": 6511,
+      "nonflat_starts_at_best": 400,
+      "starting_sets": 3790,
+      "strict_errors": 6
+    },
+    "test": {
+      "combinations": 86,
+      "configurations": 1888080,
+      "constant": 0,
+      "duplicate_config_rows": 0,
+      "fewer_than_105": 0,
+      "flat_inits": 0,
+      "initial_rows": 2150,
+      "max_new_under_native_stop": 39139,
+      "no_remaining": 0,
+      "nominal_new_limit": 43000,
+      "nonfinite_groups": 0,
+      "nonfinite_values": 0,
+      "nonflat_starts_at_best": 39,
+      "starting_sets": 430,
+      "strict_errors": 0
+    }
+  },
+  "task": "hpob",
+  "test_datasets": 46,
+  "test_datasets_in_train": 43,
+  "treatment": "No new Dev trajectory or normalized aggregate. No relabeling, filling or exclusion.",
+  "version": "f16c0c52c27ba4e928dd3ad648231726cb06a9ab"
+}

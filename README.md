@@ -1,6 +1,20 @@
 # Agent 规律发现评测
 
-**[当前协议 · 十项任务与 A/C 两组对照](transfer/README.md)**
+**[新版协议与换机指南](transfer_review/README.md)**　·　[十项任务的设置与划分](transfer_review/protocol.md)　·　[核查证据与小实验](transfer_review/verification.md)
+
+新版评审稿区分黑盒规律、操作流程和先验知识。可以离线核对十个任务的证据，演练 Fit 探索、Dev 回执、冻结和选择性继承。正式条件、资源、模型实际版本与单折选择仍待确认。没有新一轮模型得分。
+
+```bash
+python -B -m transfer_review check
+python -B -m unittest discover -s transfer_review -t .
+python -B -m transfer_review rehearse
+```
+
+以上命令从仓库根目录执行，只需 Python 3.11 及以上和标准库。查看 [离线核对表](transfer_review/review.html) 请先下载仓库再用浏览器打开。整个仓库属于评测宿主，含留出信息和历史成绩，不能充当参测 Agent 的工作目录。
+
+## 归档的 A/C 方案
+
+[此前的十项任务与 A/C 两组对照](transfer/README.md)
 
 A 独立解题。C 在 Fit 上探索，按需提交 Dev，根据反馈修正假设，只把一份文字摘要传给新会话。两组锁定程序后，在相同 Test 起点和预算下配对评分。共 207 对、414 份正式程序，均为计划数。
 

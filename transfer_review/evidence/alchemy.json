@@ -1,0 +1,94 @@
+{
+  "actions": "0..39",
+  "events_sha256": "86bbafce4b996cbbe3325395cfa65e7c91ebfada7f0f945e696a385dc4e349a5",
+  "fresh_test_actions": 0,
+  "grouping": {
+    "observable_transition_and_value": {
+      "by_part": {
+        "dev": 276,
+        "fit": 368,
+        "test": 276
+      },
+      "distinct": 920,
+      "shared_clusters": 0,
+      "shared_fit_test_episodes": 0,
+      "shared_test_episodes": 0
+    },
+    "serialized": {
+      "by_part": {
+        "dev": 276,
+        "fit": 368,
+        "test": 276
+      },
+      "distinct": 920,
+      "shared_clusters": 0,
+      "shared_fit_test_episodes": 0,
+      "shared_test_episodes": 0
+    },
+    "transitions_alone": {
+      "by_part": {
+        "dev": 251,
+        "fit": 320,
+        "test": 250
+      },
+      "distinct": 712,
+      "shared_clusters": 89,
+      "shared_fit_test_episodes": 72,
+      "shared_test_episodes": 96
+    }
+  },
+  "interpretation": "Host-only checks. Signatures compare all eight coordinates and six potion types. Items excluded. Test used only for metadata, resets and state-table checks.",
+  "native_game_state_matches": 48000,
+  "observed_at_reset": {
+    "coord_0": [
+      -1.0,
+      1.0
+    ],
+    "coord_1": [
+      -1.0,
+      1.0
+    ],
+    "coord_2": [
+      -1.0,
+      1.0
+    ],
+    "potion": [
+      -1.0,
+      -0.6666666865348816,
+      -0.3333333432674408,
+      0.0,
+      0.3333333432674408,
+      0.6666666865348816
+    ],
+    "value": [
+      -1.0,
+      -0.3333333432674408,
+      0.3333333432674408,
+      1.0
+    ]
+  },
+  "potions": "12 x (type, used)",
+  "resets_checked": 1000,
+  "source_sha256": "7a9e4fbfb2328810e557a7f00bac757664b0e8ae0d9cb7e0a44d2c42547500c9",
+  "steps_per_trial": 20,
+  "stones": "3 x (3 coordinates, value, used)",
+  "symbolic_baseline_replay": {
+    "dev": {
+      "deposit_rewards_checked": 3097,
+      "episodes": 300,
+      "no_op": 24790,
+      "observable_potion_successors_checked": 32113,
+      "steps": 60000
+    },
+    "fit": {
+      "deposit_rewards_checked": 4106,
+      "episodes": 400,
+      "no_op": 33045,
+      "observable_potion_successors_checked": 42849,
+      "steps": 80000
+    }
+  },
+  "symbolic_obs": "float32[39]",
+  "task": "alchemy",
+  "trials_per_episode": 10
+}

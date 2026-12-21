@@ -1,0 +1,155 @@
+{
+  "checked_fields": "initial/final HPWL, new and filled counts, anytime/final/composite scores",
+  "fresh_evaluations": 3200,
+  "fresh_test_evaluations": 0,
+  "method": "RandomSearchAlgorithm",
+  "runs": [
+    {
+      "case_id": "bboplace_adaptec1_n32/2",
+      "composite_score": 0.0,
+      "final_loss": 1777291.375,
+      "initial": 50,
+      "initial_loss": 1777291.375,
+      "new": 200,
+      "part": "fit"
+    },
+    {
+      "case_id": "bboplace_adaptec1_n32/3",
+      "composite_score": 0.021027198739167387,
+      "final_loss": 1650963.3928571437,
+      "initial": 50,
+      "initial_loss": 1728078.125000003,
+      "new": 200,
+      "part": "fit"
+    },
+    {
+      "case_id": "bboplace_adaptec3_n32/2",
+      "composite_score": 0.06811383173528684,
+      "final_loss": 3148556.4196428615,
+      "initial": 50,
+      "initial_loss": 3479432.919642832,
+      "new": 200,
+      "part": "dev"
+    },
+    {
+      "case_id": "bboplace_adaptec3_n32/3",
+      "composite_score": 0.14366381900412922,
+      "final_loss": 2725749.5892856987,
+      "initial": 50,
+      "initial_loss": 3521692.205357129,
+      "new": 200,
+      "part": "dev"
+    },
+    {
+      "case_id": "bboplace_adaptec4_n32/2",
+      "composite_score": 0.0762104912868753,
+      "final_loss": 1040125.267857143,
+      "initial": 50,
+      "initial_loss": 1202807.8571428559,
+      "new": 200,
+      "part": "fit"
+    },
+    {
+      "case_id": "bboplace_adaptec4_n32/3",
+      "composite_score": 0.08941372170070727,
+      "final_loss": 987827.4910714288,
+      "initial": 50,
+      "initial_loss": 1114692.2232142864,
+      "new": 200,
+      "part": "fit"
+    },
+    {
+      "case_id": "bboplace_bigblue1_n32/2",
+      "composite_score": 0.177228862182765,
+      "final_loss": 553759.5357142872,
+      "initial": 50,
+      "initial_loss": 1000212.4464285712,
+      "new": 200,
+      "part": "dev"
+    },
+    {
+      "case_id": "bboplace_bigblue1_n32/3",
+      "composite_score": 0.17235360928853571,
+      "final_loss": 909480.0535714276,
+      "initial": 50,
+      "initial_loss": 1275679.249999991,
+      "new": 200,
+      "part": "dev"
+    },
+    {
+      "case_id": "bboplace_bigblue4_n32/2",
+      "composite_score": 0.08670123390220512,
+      "final_loss": 11312965.714285808,
+      "initial": 50,
+      "initial_loss": 12998108.285714343,
+      "new": 200,
+      "part": "fit"
+    },
+    {
+      "case_id": "bboplace_bigblue4_n32/3",
+      "composite_score": 0.041596630647832505,
+      "final_loss": 12372183.767857272,
+      "initial": 50,
+      "initial_loss": 13324150.669642981,
+      "new": 200,
+      "part": "fit"
+    },
+    {
+      "case_id": "bboplace_superblue1_n32/2",
+      "composite_score": 0.11627479446497072,
+      "final_loss": 6012.604285714287,
+      "initial": 50,
+      "initial_loss": 7490.448883928571,
+      "new": 200,
+      "part": "fit"
+    },
+    {
+      "case_id": "bboplace_superblue1_n32/3",
+      "composite_score": 0.0,
+      "final_loss": 4852.262410714285,
+      "initial": 50,
+      "initial_loss": 4852.262410714285,
+      "new": 200,
+      "part": "fit"
+    },
+    {
+      "case_id": "bboplace_superblue4_n32/2",
+      "composite_score": 0.13310016026771826,
+      "final_loss": 69469.30642857144,
+      "initial": 50,
+      "initial_loss": 150957.33428571443,
+      "new": 200,
+      "part": "fit"
+    },
+    {
+      "case_id": "bboplace_superblue4_n32/3",
+      "composite_score": 0.12402895883141188,
+      "final_loss": 110370.93383928578,
+      "initial": 50,
+      "initial_loss": 168678.8633035712,
+      "new": 200,
+      "part": "fit"
+    },
+    {
+      "case_id": "bboplace_superblue16_n32/2",
+      "composite_score": 0.0,
+      "final_loss": 75826.90321428573,
+      "initial": 50,
+      "initial_loss": 75826.90321428573,
+      "new": 200,
+      "part": "dev"
+    },
+    {
+      "case_id": "bboplace_superblue16_n32/3",
+      "composite_score": 0.0,
+      "final_loss": 56558.6944642857,
+      "initial": 50,
+      "initial_loss": 56558.6944642857,
+      "new": 200,
+      "part": "dev"
+    }
+  ],
+  "source_tree": "ad967c8f23c56160544f6208e5570db14467a7061402a2bb072ab07328cbe80e",
+  "task": "macro",
+  "upstream": "a93ba3fc1b53246a81646552f1af54881c349493"
+}
