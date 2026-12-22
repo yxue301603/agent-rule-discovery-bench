@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>两段参考轨迹 · 怎样看出程序用了反馈</title>
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#172e46,#edf3fa);--bg:light-dark(#f5f7fa,#121920);--surface:light-dark(#fff,#1b2732);--teal:light-dark(#006c6b,#61d9c9);--sub:light-dark(#4c6176,#b7c6d3);--rule:light-dark(#d7e1eb,#3a5060);--amber:light-dark(#98480d,#f9b974);--blue:light-dark(#366ab4,#9ac1ff)}
+*{box-sizing:border-box}html{background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,system-ui,"PingFang SC",sans-serif}
+body{max-width:1024px;margin:auto;padding:28px clamp(12px,4vw,42px) 42px}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header,footer,.muted{font-size:14px;color:var(--sub)}
+a{color:var(--teal);text-underline-offset:4px}a:hover{text-decoration-thickness:2px}
+h1{font-size:clamp(26px,4vw,36px);margin:.65em 0 .25em;line-height:1.3;text-wrap:balance}
+h2{font-size:clamp(19px,3vw,23px);margin:0;line-height:1.4}
+p{margin:.45em 0 .95em}strong,.idx{color:var(--teal)}.idx{letter-spacing:.04em;font-weight:650;font-size:14px}
+section{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:clamp(12px,2.6vw,26px);margin:18px 0}
+button,select{color:inherit;background:var(--surface);font:inherit;border:1px solid var(--rule);border-radius:7px;padding:6px 12px;min-height:43px;max-width:100%}
+button[aria-pressed=true]{color:var(--teal);font-weight:650;background:color-mix(in srgb,var(--teal) 10%,var(--surface));border-color:var(--teal)}
+button:disabled{color:var(--sub);opacity:.6}
+.entry{width:min(100%,300px);font-variant-numeric:tabular-nums}
+svg{display:block;max-width:100%;width:100%;color:var(--sub);overflow:visible}svg text{font:13px system-ui;fill:currentColor}
+input[type=range]{display:block;width:100%;margin:0;height:35px;accent-color:var(--teal)}
+output,.num,table{font-variant-numeric:tabular-nums}output{font-weight:600}
+.summary{padding:12px 0 0;border-top:1px solid var(--rule);margin:.9em 0 0}
+.control{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.control span{margin-right:auto}.data{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:center}
+table{border-collapse:collapse;font-size:14px;width:100%}th{font-size:13px;color:var(--sub);font-weight:500}td,th{padding:7px 3px;border-bottom:1px solid var(--rule);text-align:right}th:first-child,td:first-child{text-align:left}
+tr:last-child td{font-weight:600;color:var(--teal)}
+.bullet{font-weight:650;border-left:3px solid var(--teal);padding-left:12px;margin-top:20px}
+@media(max-width:710px){.data{grid-template-columns:1fr;gap:5px}.entry{width:100%}.control{gap:5px}.control button{flex:1;padding:5px}.control span{width:100%}body{padding-top:18px}td,th{font-size:13px}}
+@media(max-width:355px){td,th{font-size:12px}select{padding-left:6px}.control button{font-size:14px}}
+</style></head>
+<body>
+<header><a href="开始前核对.html">← 返回协议核对</a><span>参考程序 · Fit 和 Dev · 离线回放</span></header>
+<main><h1>提分靠的是反馈吗？</h1>
+<p>看下一次选择需要哪些信息。下方两段轨迹来自已有程序，未调用参测模型，也未在 Test 上运行。</p>
+<section aria-labelledby="mh">
+<div class="idx">01　宏布局 · 随机搜索</div>
+<h2 id="mh">选点不看线长，最佳纪录也会刷新</h2>
+<p>原题给出 50 个已评分的布局。程序继续提出 200 个布局。实线表示截至所选步的最佳线长变化，越往下越好。灰色虚线是后续纪录。</p>
+<div class="row"><label for="run">查看电路和起点</label><select id="run" class="entry"></select></div>
+<svg id="curve" role="img" aria-label="各步最佳线长比初始最佳低多少"></svg>
+<div class="row"><label for="move">新增评价次数</label><output for="move" id="n"></output></div>
+<input type="range" id="move" min="0" max="200" step="1" value="171">
+<div class="row"><div class="num" id="best" aria-live="polite"></div><button id="next" type="button">下一次刷新</button></div>
+<div class="muted num" id="reading"></div>
+<p class="summary"><strong id="tally"></strong>　只用种子和坐标范围就能重建全部提案。程序虽然保存最佳值，选点时却没有读取它。</p>
+</section>
+<section aria-labelledby="bh">
+<div class="idx">02　BBOB · Nelder–Mead</div>
+<h2 id="bh">前三个点的优劣决定了探索方向</h2>
+<p>这是一道二维 Fit 题。目标值越小越好。数字表示查询顺序。图中横、纵坐标按相同比例绘制。</p>
+<div class="control"><span>观察前五次查询</span>
+<button id="b3" aria-pressed="false">前三点</button>
+<button id="b4" aria-pressed="true">第 4 点</button>
+<button id="b5" aria-pressed="false">第 5 点</button></div>
+<div class="data"><svg id="plane" role="img" aria-label="二维坐标里的查询顺序、反射点和扩展点"></svg>
+<div><table><thead><tr><th>序号</th><th>x</th><th>y</th><th>目标值 ↓</th></tr></thead><tbody id="points"></tbody></table>
+<p class="muted">保留原始观测文件的显示精度。</p></div></div>
+<p id="decision" class="summary" aria-live="polite"></p>
+</section>
+<p class="bullet">第二段能证明程序使用了当前题的反馈。要证明经验迁移，还要查这条关系何时提出、怎样经过验证，以及新题上有无这份经验的成绩差异。</p>
+</main>
+<footer><a href="bench-results/trace-reference/宏布局参考轨迹.csv">宏布局逐步记录</a><a href="bench-results/trace-reference/summary.json">两项核查原文</a><a href="换机核查记录.html">完整核查记录</a></footer>
+<script type="application/json" id="trace">{{TRACE}}</script>
+<script>
+const D=JSON.parse(document.getElementById('trace').textContent),q=id=>document.getElementById(id);
+const ns='http://www.w3.org/2000/svg',fmt=new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2});
+const records=Object.entries(D.macro),menu=q('run'),slide=q('move');
+function mark(host,tag,opts,label){
+  const node=document.createElementNS(ns,tag);
+  for(const [k,v] of Object.entries(opts))node.setAttribute(k,v);
+  if(label!==undefined)node.textContent=label;
+  host.append(node);return node
+}
+function label(host,x,y,s,anchor='middle'){return mark(host,'text',{x,y,'text-anchor':anchor},s)}
+function line(host,x1,y1,x2,y2,stroke='var(--rule)',extra={}){
+  mark(host,'line',{x1,y1,x2,y2,stroke,...extra})
+}
+for(const [key,v] of records){
+  const [name,seed]=key.split('/');
+  menu.add(new Option(v.scope.toUpperCase()+' · '+name.replace('bboplace_','').replace('_n32','')+' · 种子 '+seed,key));
+}
+menu.value='bboplace_adaptec1_n32/3';
+q('tally').textContent=records.filter(([,v])=>Math.min(...v.observations)<v.start).length+' / '+records.length+' 个起点刷新了纪录。';
+let updates=[];
+function plot(){
+  const d=D.macro[menu.value],i=+slide.value,best=[d.start];updates=[];
+  for(const v of d.observations){
+    if(v<best.at(-1))updates.push(best.length);
+    best.push(Math.min(v,best.at(-1)));
+  }
+  const s=q('curve'),w=s.clientWidth,h=204,l=67,r=w-16,t=40,b=h-34;
+  s.replaceChildren();s.setAttribute('height',h);
+  const x=j=>l+j/200*(r-l),draw=j=>100*(best[j]/d.start-1);
+  const low=Math.min(-0.01,draw(200)),y=j=>t+draw(j)/low*(b-t);
+  label(s,2,19,'相对初始最佳线长的变化','start');
+  for(const v of (draw(200)<0?[0,0.5,1]:[0])){
+    const gy=t+v*(b-t);line(s,l,gy,r,gy);
+    label(s,l-9,gy+4,v===0?'0%':(low*v).toFixed(2)+'%','end')
+  }
+  for(const j of (w<440?[0,100,200]:[0,50,100,150,200])){
+    line(s,x(j),t,x(j),b);label(s,x(j),h-11,String(j));
+  }
+  const path=stop=>'M '+l+' '+t+updates.filter(j=>j<=stop).map(j=>' H '+x(j)+' V '+y(j)).join('')+' H '+x(stop);
+  mark(s,'path',{d:path(200),stroke:'var(--sub)','stroke-dasharray':'4 4',fill:'none',opacity:.55,'stroke-width':2});
+  mark(s,'path',{d:path(i),stroke:'var(--teal)',fill:'none','stroke-width':3});
+  line(s,x(i),t-8,x(i),b+5,'var(--blue)',{'stroke-dasharray':'3 3'});
+  mark(s,'circle',{cx:x(i),cy:y(i),r:5,fill:'var(--teal)'});
+  q('n').textContent=i+' / 200';
+  q('best').textContent='截至此步最佳线长 '+fmt.format(best[i])+'（'+draw(i).toFixed(2)+'%）';
+  q('reading').textContent='初始最佳 '+fmt.format(d.start)+(i?'　这次线长 '+fmt.format(d.observations[i-1])+(best[i]<best[i-1]?'，刷新纪录。':'，未刷新纪录。'):'　尚未进行新增评价。');
+  q('next').disabled=!updates.length;
+  q('next').textContent=!updates.length?'全程未刷新':updates.some(j=>j>i)?'下一次刷新':'回到起点';
+  s.setAttribute('aria-label',q('n').textContent+'，'+q('best').textContent)
+}
+slide.oninput=plot;
+q('next').onclick=()=>{slide.value=updates.find(j=>j>+slide.value)??0;plot()};
+menu.onchange=()=>{slide.value=200;plot()};
+let step=4;
+function plane(){
+  const s=q('plane'),w=s.clientWidth,h=288,scale=Math.min((w-85)/1.5,76),cx=(w-1.5*scale)/2;
+  s.replaceChildren();s.setAttribute('height',h);
+  const point=([x,y])=>[cx+scale*x/0.00025,106-scale*y/0.00025];
+  const coords=D.bbob.map(r=>point(r.x));
+  const center=[(coords[0][0]+coords[1][0])/2,coords[1][1]];
+  for(const [j,p] of coords.entries()){
+    if(j===step)break;
+    if(j<3)line(s,...p,...coords[(j+1)%3],'var(--sub)',{'stroke-width':1.5});
+  }
+  if(step>3){
+    line(s,...coords[2],...coords[step-1],'var(--teal)',{'stroke-width':2,'stroke-dasharray':'6 4'});
+    mark(s,'rect',{x:center[0]-4,y:center[1]-4,width:8,height:8,fill:'var(--ink)'});
+    label(s,center[0]-4,center[1]+23,'中点','end');
+  }
+  const body=q('points');body.replaceChildren();
+  for(let j=0;j<step;j++){
+    const [x,y]=coords[j],r=D.bbob[j],tr=body.insertRow();
+    for(const v of [j+1,...r.x,r.y.toFixed(8)])tr.insertCell().textContent=v;
+    mark(s,'circle',{cx:x,cy:y,r:7,fill:j===2?'var(--amber)':j===step-1?'var(--teal)':'var(--blue)'});
+    label(s,x+(j===0||j===2?-14:14),y+5,String(1+j),j===0||j===2?'end':'start');
+  }
+  for(let i=3;i<=5;i++)q('b'+i).setAttribute('aria-pressed',String(i===step));
+  q('decision').textContent=({3:'第 2 点的目标值最小，第 3 点最大。算法保留较好的第 1、2 点，接下来要改变最差点的位置。',4:'把第 3 点绕第 1、2 点的中点反射，得到第 4 点。查到的目标值比前三点都小。',5:'第 4 点优于前三点，算法沿同一方向再走得更远，得到第 5 点。它的目标值又降低了。'})[step]
+}
+for(let j=3;j<=5;j++)q('b'+j).onclick=()=>{step=j;plane()};
+plot();plane();
+new ResizeObserver(()=>{plot();plane()}).observe(document.querySelector('main'));
+</script></body></html>

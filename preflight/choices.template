@@ -1,0 +1,109 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>首轮方案对照 · 测前核对</title>
+<style>
+*{box-sizing:border-box}html{background:#f3f6fa;color:#142743;font:16px/1.72 -apple-system,system-ui,"PingFang SC",sans-serif}
+body{margin:0 auto;max-width:1080px;padding:30px 32px 65px}header,footer{display:flex;justify-content:space-between;gap:12px;font-size:14px;flex-wrap:wrap;align-items:center}
+header b{letter-spacing:.06em}a,header b{color:#046b75}a{font-weight:570;text-underline-offset:3px}h1{font-size:clamp(28px,4vw,36px);margin:25px 0 8px;line-height:1.4}
+h2{font-size:20px;line-height:1.5;margin:0 0 12px}p{margin:6px 0 14px}small,.note{color:#4b607d;font-size:14px}
+.deck{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:24px 0 14px}
+section{border:1px solid #d2ddea;border-radius:12px;background:#fff;padding:20px 23px;margin:0 0 14px;min-width:0}
+.deck section{margin:0}label,legend{display:block;font-size:15px;font-weight:630;margin-bottom:6px}
+select,textarea,button{font:inherit;width:100%;padding:10px 12px;line-height:1.55;border-radius:8px;border:1px solid #b8c6d6;color:inherit;background:#fff}
+select{margin-bottom:14px}textarea{resize:vertical;margin:0;font-size:15px;min-height:68px;vertical-align:top}
+button{cursor:pointer;width:auto;font-size:14px;font-weight:600;color:#fff;background:#076972;border:1px solid #076972}
+button.clear{color:#41546c;background:#fff;border-color:#c4cfdb}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #49aeb8;outline-offset:2px}
+.choice-info{border-left:3px solid #1a867c;padding:12px 15px;background:#edf8f5;font-size:15px;border-radius:0 8px 8px 0;color:#124846;margin:0}
+.description{font-size:14px;color:#425874;margin:4px 0 0}
+.numbers{display:flex;align-items:center;gap:18px 40px;flex-wrap:wrap;margin-bottom:8px}
+.numbers b{font-size:25px;color:#056973;font-variant-numeric:tabular-nums;padding-right:6px}
+.numbers span{font-size:14px;color:#455b74}
+table{border-spacing:0;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{padding:9px 13px;border-bottom:1px solid #e0e6ef;text-align:left}td:first-child{font-weight:580}td:nth-child(3),th:nth-child(3){text-align:right}td:nth-child(4){color:#445875}
+th{font-size:13px;background:#e9eff6;color:#41546c}
+[hidden]{display:none!important}.extra{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:15px 0}
+#text{background:#f5f8fc;min-height:154px;font-family:inherit}footer{margin-top:15px}
+@media(max-width:760px){body{padding:18px 14px 42px}.deck,.extra{grid-template-columns:1fr}section{padding:15px}h2{font-size:18px}
+select{font-size:15px}tbody,tr,td{display:block}table{display:block}tr{padding:10px 0;border-top:1px solid #d2ddea}td{border:none;padding:2px 4px}
+td:nth-child(3){text-align:left;color:#076972;font-weight:600}td:nth-child(2):before{content:"程序份数　"}td:nth-child(2){font-size:13px}
+thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}header,footer,.note{font-size:13px}.numbers{gap:6px 20px}}
+</style></head><body>
+<header><b>黑盒规律发现研究　/　测前核对</b><a href="开始前核对.html#part-7">回到协议</a></header>
+<h1>首轮方案对照</h1>
+<p>先挑想回答的问题，再看各项工作量。三个 CLI 各独立重复三次。所有选项都留空，便于讨论。</p>
+<p class="note">只在本页计算。不会上传、保存选择、请求模型或启动实验。关页前可复制末尾的讨论稿。</p>
+<main><div class="deck">
+<section><h2>1　两组回答什么问题</h2>
+<label for="pair">主对照</label>
+<select id="pair"><option value="">待确认</option><option value="ac">A 与 C　训练和文字摘要的总收益</option><option value="hp">H 与 P　额外提供规律的作用</option><option value="ah">A 与 H　所有可传材料的总收益</option><option value="ar">A 与 R　只给规律是否足够</option></select>
+<p class="choice-info" id="why" aria-live="polite"></p></section>
+<section><h2>2　先做哪些题</h2>
+<label for="scope">起步范围</label>
+<select id="scope"><option value="">待确认</option><option value="two">宏布局和 BBOB</option><option value="ten">十项，两个交叉验证任务各取一折</option><option value="all">十项，两个交叉验证任务做全部外折</option></select>
+<div class="numbers" aria-live="polite"><span><b id="pairs">—</b>配对</span><span><b id="programs">—</b>最终程序</span></div>
+<p class="description">每个配对对应同一任务、同一范围、同一 CLI、同一次重复的两种条件。程序份数无法换算为付费请求次数。</p>
+</section></div>
+<section id="numbers" hidden><h2>Test 需要做多少计算</h2>
+<p class="note">已计入两组、三个 CLI 及三次重复。不含 Fit、Dev、模型调用或技术故障重试。不同任务的单位不能直接加总。</p>
+<table><thead><tr><th>任务</th><th>程序份数</th><th>原单位合计</th><th>口径</th></tr></thead><tbody id="items"></tbody></table>
+</section>
+<section><h2>3　核对程序和反馈</h2>
+<div class="extra"><div>
+<label for="interaction">Test 怎样做题</label>
+<select id="interaction"><option value="">待确认</option><option value="program">先交最终程序，本地执行</option><option value="online">讨论模型在 Test 中逐轮参与</option></select>
+<p class="description">本次联调使用固定程序。在线参与涉及不同的工具和计费方式，需要另外设计。</p>
+</div><div>
+<label for="feedback">宏布局和 BBOB 的 Dev 反馈</label>
+<select id="feedback"><option value="">待确认</option><option value="shown">讨论采用演练中的两种反馈</option><option value="other">另议反馈内容</option></select>
+<p class="description">宏布局返回三张电路的等权综合分，BBOB 返回按维度和目标分开的 24 条累计命中曲线。其他任务需分别确认。</p>
+</div></div>
+<label for="resource">训练与 Dev 额度、选版规则或其他意见（可留空）</label>
+<textarea id="resource" rows="2" placeholder="未确定的项目可以留空。不要填写 API Key 或账号信息。" autocomplete="off"></textarea>
+</section>
+<section><h2>讨论稿</h2><textarea id="text" aria-label="讨论稿，可复制" rows="6" readonly></textarea>
+<footer><span class="note">复制文字后可在聊天里继续确认，不代表同意付费。</span><div><button class="clear" id="clear">清空</button> <button id="select">选中文字</button></div></footer>
+</section></main>
+<footer><a href="换机核查记录.html">查看核查记录</a><a href="bench-results/工作量.csv">完整工作量表</a><a href="agent-rule-discovery-bench/transfer_review/review.html">原始审议问题</a></footer>
+<script type="application/json" id="data">{{COUNTS}}</script>
+<script>
+const q=id=>document.getElementById(id);
+const options=JSON.parse(q("data").textContent);
+const why={
+ "":"A 与 C 最接近先前同意的两组。若只想知道规律本身是否帮忙，需要把其他经验尽可能固定。",
+ ac:"A 独立解题，C 额外收到 Fit 和 Dev 后形成的纯文字摘要。能测整体收益，无法把 Dev 或某一条规律的作用单独算出。",
+ hp:"同一冻结版本先导出全部允许材料，再只删除规律及其副本。要保持依赖和入口可用。若做不到，记为无法构造。",
+ ah:"A 独立解题，H 额外拿到经确认的规律、程序、工具等。两组之差包含全部可传材料的作用。",
+ ar:"A 独立解题，R 只拿到能够独立使用的规律。适合判断单独给规律能否帮助新题。"
+};
+const names=["pair","scope","interaction","feedback"];
+const num=n=>n.toLocaleString("en-US");
+function show(){
+ const a=options[q("scope").value];
+ q("why").textContent=why[q("pair").value];
+ q("numbers").hidden=!a;
+ q("pairs").textContent=a?num(a.pairs):"—";
+ q("programs").textContent=a?num(a.programs):"—";
+ q("items").replaceChildren();
+ if(a) for(const x of a.items){
+  const tr=document.createElement("tr");
+  const n=x.work[0]===x.work[1]?num(x.work[0]):x.work.map(num).join("–");
+  for (const v of [x.task,num(x.programs),n+" "+x.units,x.note]){
+   const td=document.createElement("td");td.textContent=v;tr.appendChild(td);
+  }
+  q("items").appendChild(tr);
+ }
+ const answer=names.map((key,i)=>["主对照","范围","Test","Dev"][i]+"　"+q(key).selectedOptions[0].textContent);
+ if(a)answer[1]+="（按两组计共 "+a.programs+" 份最终程序）";
+ if(q("feedback").value==="shown") answer[3]+="（宏布局电路等权综合分，BBOB 24 条累计命中曲线）";
+ if(q("interaction").value==="online")answer.push("在线模式需重算成本，上面的程序份数仅供现有离线方案比较。");
+ answer.push("训练、验证与选版　"+(q("resource").value.trim()||"待确定"));
+ answer.push("仅讨论方案。暂不启动真实模型或正式 Test。");
+ q("text").value=answer.join("\n");
+}
+for(const key of names)q(key).addEventListener("change",show);
+q("resource").addEventListener("input",show);
+q("select").addEventListener("click",()=>{q("text").focus();q("text").select()});
+q("clear").addEventListener("click",()=>{for(const k of [...names,"resource"])q(k).value="";show()});
+show();
+</script></body></html>
