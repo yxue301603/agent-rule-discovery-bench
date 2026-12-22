@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "@anthropic-ai/claude-code": "2.1.353",
+    "@deepseek-ai/dsh": "0.3.0-rc.4"
+  }
+}
