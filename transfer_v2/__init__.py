@@ -1,1 +1,1 @@
-"""Offline tools for the v2 review draft. No remote service or Test dispatcher."""
+"""Offline tools for the final v2 protocol. No remote service or Test dispatcher."""

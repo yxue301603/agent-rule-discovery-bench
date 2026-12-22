@@ -75,7 +75,7 @@ class View:
 
 class Training:
     def __init__(self, scope: Scope, prior: bytes, common: bytes):
-        require(scope.outer in (None, 1), "The v2 draft uses a single original outer fold")
+        require(scope.outer in (None, 1), "The v2 protocol uses a single original outer fold")
         payload(common)
         self.scope = scope
         self.common = common

@@ -16,7 +16,7 @@ python3 -B -S -m transfer_v2.suite --out ../reference-check
 
 | 目录 | 用途 |
 |---|---|
-| 仓库内的 `transfer_v2/` | 当前评审稿、交接、汇总、回放与回读 |
+| 仓库内的 `transfer_v2/` | 首轮定稿、交接、汇总、回放与回读 |
 | [preflight/](../preflight/README.md) | 环境与命令行工具锁定、旧记录的核查、参考任务桥接 |
 | [transfer_review/](../transfer_review/README.md)、[transfer/](../transfer/README.md)、[protocols/](../protocols/README.md) | 旧方案、原生索引、只读证据及上游适配器。保留原目录名 |
 | 仓库同级的 `bench-env/`、`bench-cache/` | 本机解释器、上游输入、依赖和镜像的构建材料 |
@@ -46,7 +46,7 @@ P=../bench-env/tools/bin/python
 
 ## 3　选取核查范围
 
-**轻量检查**。下面会检查题面、生成评审材料并在临时目录演练文件可见性。运行完查看 `v2-kit/host-tables/工作量.csv` 和 `配对登记.csv`。完整题面在 `v2-kit/host-prompts/<任务>/` 下。严禁将整个目录直接交给某组。
+**轻量检查**。下面会检查题面、导出定稿材料并在临时目录演练文件可见性。运行完查看 `v2-kit/host-tables/工作量.csv` 和 `配对登记.csv`。完整题面在 `v2-kit/host-prompts/<任务>/` 下。严禁将整个目录直接交给某组。
 
 ```bash
 P=../bench-env/tools/bin/python

@@ -1,4 +1,4 @@
-"""Regenerate the review sheets from the plan, leaving provider and spend fields blank."""
+"""Regenerate the protocol sheets from the plan, leaving provider and spend fields blank."""
 
 import csv
 import json
@@ -26,7 +26,7 @@ def write_tables(directory, plan):
                         meta["scope"],
                         tables["clients"][cli],
                         r,
-                        "仅评审，未启动",
+                        "协议已定，未启动",
                     ]
                     writer.writerow(cells + [""] * (len(labels) - len(cells)))
             if title == "工作量":

@@ -1,4 +1,4 @@
-"""Recompute v2's draft roster and caps from the frozen public assignment.
+"""Recompute the final v2 roster and caps from the frozen public assignment.
 
 Host data only. There are no API endpoints, model IDs, random orders, costs,
 or authorizations in this plan. The values are maxima or workload sizes.
@@ -142,6 +142,36 @@ def plan():
         "views": VIEWS,
         "primary": ["H", "P"],
         "confirmed_design": {
+            "protocol": "v2",
+            "finalized_on": "2026-12-22",
+            "tasks": KEYS,
+            "clients": CLIENTS,
+            "repeats_per_client": len(REPEATS),
+            "test_folds": {"aslib": 1, "movielens": "u1"},
+            "fit": {
+                "trainers_per_unit": 1,
+                "serial": True,
+                "budgets_per_interactive_start": 1,
+                "allow_reread": True,
+                "transfer_unused_queries": False,
+            },
+            "dev": {
+                "minimum": 0,
+                "maximum_per_training": DEV_MAX,
+                "complete_split": True,
+                "charge_on_acceptance": True,
+                "feedback": "task_aggregates_and_status_only",
+                "selection": "trainer_nominates_one_registered_checked_version",
+            },
+            "test": {
+                "programs_per_view": 1,
+                "freeze_before_test": True,
+                "pair_starts_before_ordering": True,
+                "online_model_calls": False,
+                "nab_dev_calibrations_per_program": 1,
+                "pbo_unresolved_version_or_scale": "defer_entire_task",
+                "boptest": "same_version_per_building_per_kpi",
+            },
             "views": VIEWS,
             "primary": ["H", "P"],
             "handoff": {task: BOUNDARIES[task].kind for task in KEYS},

@@ -140,8 +140,8 @@ def rehearse(client, scores):
 
 
 def project_views(client):
-    """Exercise the separate meeting proposals with unmistakable dummy material."""
-    scope = Scope("macro", None, client, "offline-transport-only", 1, "separate-meeting-fixture")
+    """Check the handoff conditions with synthetic rule and procedure files."""
+    scope = Scope("macro", None, client, "offline-transport-only", 1, "handoff-fixture")
     common = draft("macro")["solve"]
     host = TrainingLog(scope, b"unknown", reviewed_fields=frozenset())
     fit = host.fit(stage="fit", evidence=b"fixture only")
@@ -217,7 +217,7 @@ def emit(results, out):
             cards=digest(CARDS),
             reference_scores=scores,
             text_fixture=transcript,
-            meeting_fixture=projected,
+            handoff_fixture=projected,
             transport=digest(out / "transport.json"),
         ),
         out / "summary.json",

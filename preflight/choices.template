@@ -32,7 +32,7 @@ thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%
 <header><b>黑盒规律发现研究　/　测前核对</b><a href="开始前核对.html#part-7">回到协议</a></header>
 <h1>首轮方案对照</h1>
 <p>先挑想回答的问题，再看各项工作量。三个 CLI 各独立重复三次。所有选项都留空，便于讨论。</p>
-<p class="note">只在本页计算。不会上传、保存选择、请求模型或启动实验。关页前可复制末尾的讨论稿。</p>
+<p class="note">仅在本页计算，不上传或保存选择，不请求模型或启动实验。关闭前可复制末尾的方案摘要。</p>
 <main><div class="deck">
 <section><h2>1　两组回答什么问题</h2>
 <label for="pair">主对照</label>
@@ -61,7 +61,7 @@ thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%
 <label for="resource">训练与 Dev 额度、选版规则或其他意见（可留空）</label>
 <textarea id="resource" rows="2" placeholder="未确定的项目可以留空。不要填写 API Key 或账号信息。" autocomplete="off"></textarea>
 </section>
-<section><h2>讨论稿</h2><textarea id="text" aria-label="讨论稿，可复制" rows="6" readonly></textarea>
+<section><h2>方案摘要</h2><textarea id="text" aria-label="方案摘要，可复制" rows="6" readonly></textarea>
 <footer><span class="note">复制文字后可在聊天里继续确认，不代表同意付费。</span><div><button class="clear" id="clear">清空</button> <button id="select">选中文字</button></div></footer>
 </section></main>
 <footer><a href="换机核查记录.html">查看核查记录</a><a href="bench-results/工作量.csv">完整工作量表</a><a href="agent-rule-discovery-bench/transfer_review/review.html">原始审议问题</a></footer>

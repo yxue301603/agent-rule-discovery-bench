@@ -23,7 +23,7 @@ P=../bench-env/tools/bin/python
 - `python -B -m preflight.inspect_fit` 从原始表逐项复查现有 Fit 视图。涉及所有外折，仅供评测端核验。
 - `python -B -m preflight.workload --out <新文件.json> --csv <新文件.csv>` 由原索引算工作量。表中三种条件数为备选算例。没有给训练定额或估模型单价。
 
-上述命令中的 `python` 均可替换为 `"$P"`。需要写文件时，使用此前不存在的路径。[原始环境与命令](../transfer_review/SETUP.md)只作上游依据。Mac 版 Alchemy 的运行按下文的 Linux 方式进行。旧版 `transfer` 中部分示例会实际生成 Test 预测，测前无需运行。
+上述命令中的 `python` 均可替换为 `"$P"`。需要写文件时，使用此前不存在的路径。[原始环境与命令](../transfer_review/SETUP.md)只作上游依据。Mac 版 Alchemy 的运行按下文的 Linux 方式进行。旧版 `transfer` 中部分示例在运行时会生成 Test 预测，测前无需运行。
 
 ## 在只有代码的目录中
 

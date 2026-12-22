@@ -21,6 +21,36 @@ from .transport import EXPECTED, cases
 
 
 class TestReview(unittest.TestCase):
+    def test_final_design_does_not_start_or_authorize_a_run(self):
+        audit = plan()
+        design = audit["confirmed_design"]
+        self.assertEqual(design["finalized_on"], "2026-12-22")
+        self.assertEqual(audit["status"], "review_only")
+        self.assertEqual((audit["model_calls"], audit["test_evaluations"]), (0, 0))
+        self.assertEqual(design["clients"], ("claude", "codex", "dsh"))
+        self.assertEqual(design["repeats_per_client"], 3)
+        self.assertEqual(design["test_folds"], {"aslib": 1, "movielens": "u1"})
+        self.assertEqual(set(design["tasks"]), set(audit["workloads"]))
+        self.assertEqual((design["views"], design["primary"]), (("A", "P", "R", "H"), ["H", "P"]))
+        self.assertEqual(design["fit"]["trainers_per_unit"], 1)
+        self.assertEqual(design["fit"]["budgets_per_interactive_start"], 1)
+        self.assertFalse(design["fit"]["transfer_unused_queries"])
+        self.assertTrue(design["fit"]["serial"] and design["fit"]["allow_reread"])
+        dev = design["dev"]
+        self.assertEqual((dev["minimum"], dev["maximum_per_training"]), (0, 2))
+        self.assertTrue(dev["charge_on_acceptance"] and dev["complete_split"])
+        test = design["test"]
+        self.assertTrue(test["freeze_before_test"] and test["pair_starts_before_ordering"])
+        self.assertFalse(test["online_model_calls"])
+        self.assertEqual(test["programs_per_view"], 1)
+        self.assertEqual(test["nab_dev_calibrations_per_program"], 1)
+        self.assertEqual(test["pbo_unresolved_version_or_scale"], "defer_entire_task")
+        self.assertEqual(test["boptest"], "same_version_per_building_per_kpi")
+        units = sum(row["task"] != "pbo" for row in roster())
+        self.assertEqual(
+            (units, units * dev["maximum_per_training"], units * len(VIEWS)), (81, 162, 324)
+        )
+
     def test_roster(self):
         rows = list(roster())
         self.assertEqual(len({(r["task"], r["client"], r["repeat"]) for r in rows}), 90)
@@ -63,6 +93,11 @@ class TestReview(unittest.TestCase):
                     lines = list(csv.reader(handle))
                 self.assertEqual(len(lines), {"配对登记": 91, "工作量": 11}.get(path.stem, 1))
                 self.assertEqual(len({len(row) for row in lines}), 1)
+                if path.stem == "配对登记":
+                    self.assertEqual(lines[0][2], "首轮范围")
+                    self.assertTrue(
+                        all(r[5] == "协议已定，未启动" and not any(r[6:]) for r in lines[1:])
+                    )
 
     def test_locked_prompts(self):
         with (
