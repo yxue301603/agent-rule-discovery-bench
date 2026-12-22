@@ -1,0 +1,88 @@
+[
+  {
+    "task": "movielens",
+    "client": "codex",
+    "model": "synthetic-example-only",
+    "repeat": 1,
+    "metric": "rmse",
+    "unit": "u1",
+    "direction": "lower",
+    "inputs": {
+      "A": "empty",
+      "P": "procedure-1",
+      "R": "relation-1",
+      "H": "union-1"
+    },
+    "panels": {
+      "A": "panel-1",
+      "P": "panel-1",
+      "R": "panel-1",
+      "H": "panel-1"
+    },
+    "scores": {
+      "A": 1,
+      "P": 0.95,
+      "R": 0.93,
+      "H": 0.88
+    },
+    "missing": {}
+  },
+  {
+    "task": "movielens",
+    "client": "codex",
+    "model": "synthetic-example-only",
+    "repeat": 2,
+    "metric": "rmse",
+    "unit": "u1",
+    "direction": "lower",
+    "inputs": {
+      "A": "empty",
+      "P": "procedure-2",
+      "R": "empty",
+      "H": "procedure-2"
+    },
+    "panels": {
+      "A": "panel-2",
+      "P": "panel-2",
+      "R": "panel-2",
+      "H": "panel-2"
+    },
+    "scores": {
+      "A": 1.02,
+      "P": 0.91,
+      "R": 1.01,
+      "H": 0.94
+    },
+    "missing": {}
+  },
+  {
+    "task": "movielens",
+    "client": "codex",
+    "model": "synthetic-example-only",
+    "repeat": 3,
+    "metric": "rmse",
+    "unit": "u1",
+    "direction": "lower",
+    "inputs": {
+      "A": "empty",
+      "P": "procedure-3",
+      "R": "relation-3",
+      "H": "union-3"
+    },
+    "panels": {
+      "A": "panel-3",
+      "P": "panel-3",
+      "R": "panel-3",
+      "H": "panel-3"
+    },
+    "scores": {
+      "A": 1.04,
+      "P": 0.96,
+      "R": null,
+      "H": 0.9
+    },
+    "missing": {
+      "R": "synthetic example of a missing submission"
+    }
+  }
+]

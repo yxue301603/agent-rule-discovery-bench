@@ -1,0 +1,49 @@
+{
+  "autonomous_file_use_verified": false,
+  "containers": 12,
+  "expected_absences": 12,
+  "first_request_read_interface": {
+    "claude": "listed_read_tool",
+    "codex": "deferred_namespace",
+    "dsh": "listed_read_tool"
+  },
+  "first_request_tools": {
+    "claude": [
+      "Read"
+    ],
+    "codex": [],
+    "dsh": [
+      "apply_patch",
+      "edit",
+      "read",
+      "read_image",
+      "write"
+    ]
+  },
+  "found": 24,
+  "local_requests": 48,
+  "model_calls": 0,
+  "phase": "scripted_file_tools",
+  "read_attempts": 36,
+  "read_files_including_common": {
+    "claude": {
+      "A": 1,
+      "H": 3,
+      "P": 2,
+      "R": 2
+    },
+    "codex": {
+      "A": 1,
+      "H": 3,
+      "P": 2,
+      "R": 2
+    },
+    "dsh": {
+      "A": 1,
+      "H": 3,
+      "P": 2,
+      "R": 2
+    }
+  },
+  "test_evaluations": 0
+}

@@ -1,0 +1,71 @@
+{
+  "alchemy_actions": 60000,
+  "aslib_instances": 351,
+  "autonomous_file_use_verified": false,
+  "boptest_advances": 294,
+  "boptest_dev_fields": 32,
+  "boptest_local_archive_differences": {
+    "cost_tot": 0,
+    "emis_tot": 0,
+    "ener_tot": 0,
+    "idis_tot": 0,
+    "pdih_tot": 0,
+    "pele_tot": 0,
+    "pgas_tot": 0,
+    "tdis_tot": 0,
+    "time_rat": 21
+  },
+  "boptest_public_max_abs_difference": {
+    "cost_tot": 5.83128633091512e-06,
+    "emis_tot": 5.146704283909287e-05,
+    "ener_tot": 8.796611289341172e-05,
+    "idis_tot": 3.5689125612493626,
+    "pele_tot": 1.7236618852778385e-06,
+    "pgas_tot": 3.6824873255666968e-06,
+    "tdis_tot": 0.00018536499779209237
+  },
+  "boptest_published_matches": 15,
+  "boptest_scenarios": 21,
+  "boptest_terminal_replies": 21,
+  "boptest_unmatched_public_by_building": {
+    "singlezone_commercial_hydronic": 6
+  },
+  "boptest_wire_fit_steps": 14,
+  "cli_mock_calls": 240,
+  "host_kit_sha256": "c568393eb550ebb2d02bdb8bdebef4fde0ac44b1e7096ddf36fd7c79909e7e72",
+  "hpob_starts": 450,
+  "hpob_verified_calls": 33825,
+  "isolated_fit_steps": 33208,
+  "launch_enabled": false,
+  "m4_series": 100000,
+  "model_calls": 0,
+  "movielens_ratings": 20000,
+  "nab_points": 60016,
+  "pbo_f1_fit_calls": 3388325,
+  "pbo_full_budget": false,
+  "pbo_source_files": 99,
+  "pbo_training_probes": 2112,
+  "priority": {
+    "bbob": {
+      "cases": 576,
+      "dev_fields": 24,
+      "fit_cases": 864,
+      "fit_queries": 1042327,
+      "matched_previous": true,
+      "queries": 697275
+    },
+    "macro": {
+      "cases": 6,
+      "dev_fields": 1,
+      "fit_cases": 10,
+      "fit_queries": 2000,
+      "matched_previous": true,
+      "queries": 1200
+    }
+  },
+  "providers_verified": false,
+  "status": "offline_review_only",
+  "test_evaluations": 0,
+  "texts": 50,
+  "units": 90
+}
