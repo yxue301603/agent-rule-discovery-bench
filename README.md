@@ -1,8 +1,27 @@
 # Agent 规律发现评测
 
-**[新版协议与换机指南](transfer_review/README.md)**　·　[十项任务的设置与划分](transfer_review/protocol.md)　·　[核查证据与小实验](transfer_review/verification.md)
+**[从这里开始](transfer_v2/README.md)** · [十项评测协议](transfer_v2/PROTOCOL.md) · [安装与复现](transfer_v2/SETUP.md) · [十项核查结果](transfer_v2/VERIFICATION.md)
 
-新版评审稿区分黑盒规律、操作流程和先验知识。可以离线核对十个任务的证据，演练 Fit 探索、Dev 回执、冻结和选择性继承。正式条件、资源、模型实际版本与单折选择仍待确认。没有新一轮模型得分。
+我们想知道，Agent 能否从有限反馈中发现可检验的规律，并在新题上据此改变选择、提高成绩。当前的 v2 评审稿建议从同一次训练中分出四种材料。主比较是让两个新会话在相同的操作经验上，分别拿到和拿不到规律材料。
+
+**目前可复现的是离线准备和参考程序核查。** 四组方案等待确认，未启动本轮模型或正式 Test。下方旧实验的成绩有独立的协议与日期。
+
+从仓库根目录运行，前三条只需 Python 3.11 及以上的标准库。第四条列出带数据复核的命令，默认不会执行。
+
+```bash
+python3 -B -m transfer_v2 check
+python3 -B -m unittest discover -s transfer_v2 -t .
+python3 -B -m transfer_v2 rehearse
+python3 -B -m transfer_v2.suite --out ../reference-check
+```
+
+整个仓库供评测端使用，含留出索引和历史答案。请仅向参测端交付当前阶段允许看到的输入。
+
+## 前一版评审资料
+
+[先前的换机指南](transfer_review/README.md) · [原始划分依据](transfer_review/protocol.md) · [核查证据与小实验](transfer_review/verification.md) · [Mac 测前工具](preflight/README.md)
+
+保留上一版的依赖、数据索引和核查记录。下列命令复核上一版的内容。
 
 ```bash
 python -B -m transfer_review check
@@ -10,7 +29,7 @@ python -B -m unittest discover -s transfer_review -t .
 python -B -m transfer_review rehearse
 ```
 
-以上命令从仓库根目录执行，只需 Python 3.11 及以上和标准库。查看 [离线核对表](transfer_review/review.html) 请先下载仓库再用浏览器打开。整个仓库属于评测宿主，含留出信息和历史成绩，不能充当参测 Agent 的工作目录。
+查看 [上一版离线核对表](transfer_review/review.html) 请先下载仓库再用浏览器打开。
 
 ## 归档的 A/C 方案
 
