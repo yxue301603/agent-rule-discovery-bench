@@ -93,7 +93,8 @@ def difference(left, right, *, direction, metric):
     metric = metric.strip().casefold()
     if metric in HIGHER or metric in LOWER:
         require(
-            direction == ("higher" if metric in HIGHER else "lower"), "Reversed native metric direction"
+            direction == ("higher" if metric in HIGHER else "lower"),
+            "Reversed native metric direction",
         )
     for value in (left, right):
         if value == "inf":
@@ -107,7 +108,10 @@ def difference(left, right, *, direction, metric):
             "neither_hit" if left == right else "only_right_hit" if left == "inf" else "only_left_hit"
         )
         return {"delta": None, "status": status}
-    return {"delta": number(left - right if direction == "higher" else right - left), "status": "finite"}
+    return {
+        "delta": number(left - right if direction == "higher" else right - left),
+        "status": "finite",
+    }
 
 
 def pair(records):
@@ -129,7 +133,8 @@ def pair(records):
             "Unknown system or repeat",
         )
         require(
-            all(text(row[k]) for k in ("unit", "metric", "direction")), "Name native unit and metric"
+            all(text(row[k]) for k in ("unit", "metric", "direction")),
+            "Name native unit and metric",
         )
         group = (task, client, model, row["unit"], row["metric"])
         require(repeat not in tables[group], "Repeated unit")
@@ -147,6 +152,13 @@ def pair(records):
             "Account for missing slots",
         )
         valid = set(VIEWS) - set(reasons)
+        if "frozen_ids" in row:
+            frozen = row["frozen_ids"]
+            require(
+                set(frozen) == set(VIEWS)
+                and all(text(frozen[k]) and row["inputs"][k] not in frozen.values() for k in valid),
+                "Handoff fingerprints and program identifiers must be separate",
+            )
         require(
             all(text(row["inputs"][k]) and text(row["panels"][k]) for k in valid),
             "Missing input or panel ID",

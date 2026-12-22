@@ -13,6 +13,7 @@ from types import MappingProxyType
 from transfer_review.checks.common import index, require
 from transfer_review.review import CLIENTS, FOLDS, REPEATS, TASKS, sha
 
+from .handoff import BOUNDARIES
 from .prompts import KEYS, prompts
 
 SPLITS = ("fit", "dev", "test")
@@ -112,7 +113,7 @@ def plan():
     n = len(CLIENTS) * len(REPEATS)
     programs = n * len(VIEWS)
     sizes = {r["benchmark"]: r for r in index("sizes") if r["outer"] == "1"}
-    require(set(KEYS) == set(sizes) == set(TASKS), "Task list drift")
+    require(set(KEYS) == set(sizes) == set(TASKS) == set(BOUNDARIES), "Task list drift")
     work = {}
     for task in KEYS:
         panel = index_stats(task, sizes[task])
@@ -140,6 +141,11 @@ def plan():
         "status": "review_only",
         "views": VIEWS,
         "primary": ["H", "P"],
+        "confirmed_design": {
+            "views": VIEWS,
+            "primary": ["H", "P"],
+            "handoff": {task: BOUNDARIES[task].kind for task in KEYS},
+        },
         "units": count,
         "max_dev_submissions": count * DEV_MAX,
         "max_test_programs": count * len(VIEWS),

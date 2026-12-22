@@ -1,11 +1,13 @@
 """Budget, chronology, handoff and independent-slot regression tests."""
 
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from transfer_review.review import Scope, sha
 
+from .handoff import Claim
 from .plan import limits
 from .rehearse import DEPENDENCIES, REQUEST, SOURCE, example
 from .training import Review, Training, View
@@ -15,20 +17,33 @@ class TrainingTests(unittest.TestCase):
     def setUp(self):
         self.tr = Training(Scope("macro", None, "dsh", "fixture", 2, "example"), b"prior", b"same")
         self.key = next(iter(limits("macro", "fit")))
-        self.files = {"entry_1": b"setup", "entry_2": b"response"}
+        self.files = {"entry_1": b"setup", "entry_2": b"on input expect response unless flat"}
+        self.claim = Claim("s", "entry_2", "on input", "expect response", "unless flat")
         self.reviews = {
-            "entry_1": Review("procedure", (self.tr.prior,), "inspected1"),
-            "entry_2": Review("law", (self.tr.prior,), "inspected2"),
+            "entry_1": Review(
+                "procedure",
+                (self.tr.prior,),
+                "inspected1",
+                "procedure",
+                "none",
+                version="unreviewed",
+            ),
+            "entry_2": Review(
+                "law", (self.tr.prior,), "inspected2", "note", "none", version="unreviewed"
+            ),
         }
 
     def version(self, passed=True):
-        return self.tr.register(
+        v = self.tr.register(
             SOURCE,
             dependencies=DEPENDENCIES,
             changes="description",
             entries=self.files,
+            claims=(self.claim,),
             self_check=passed,
         )
+        self.reviews = {k: replace(r, version=v) for k, r in self.reviews.items()}
+        return v
 
     def receipt(self, token, version, value, *, program=SOURCE, deps=DEPENDENCIES):
         return self.tr.receipt(
@@ -137,10 +152,11 @@ class TrainingTests(unittest.TestCase):
 
     def test_no_automatic_best_of(self):
         a = self.version()
+        first = self.reviews
         self.receipt(self.tr.request(a, **REQUEST), a, 0.1)
         b = self.version()
         self.receipt(self.tr.request(b, **REQUEST), b, 0.9)
-        self.tr.select(a, "explicit first", reviews=self.reviews)
+        self.tr.select(a, "explicit first", reviews=first)
         self.assertEqual(self.tr.audit()["selected"], a)
         with self.assertRaises(ValueError):
             self.tr.select(b, "change mind", reviews=self.reviews)
@@ -148,7 +164,7 @@ class TrainingTests(unittest.TestCase):
     def test_no_later_evidence(self):
         v = self.version()
         event, _ = self.receipt(self.tr.request(v, **REQUEST), v, 0.1)
-        self.reviews["entry_2"] = Review("law", (event,), "too late")
+        self.reviews["entry_2"] = replace(self.reviews["entry_2"], basis=(event,))
         with self.assertRaises(ValueError):
             self.tr.select(v, "excluded", reviews=self.reviews)
 
@@ -158,13 +174,15 @@ class TrainingTests(unittest.TestCase):
             self.tr.select(v, "bad code", reviews=self.reviews, skipped_dev="skip")
 
     def test_immutable_inventory_and_private_review(self):
-        self.files["entry_2"] = b"\x00\xff\xe0"
+        self.files["entry_3"] = b"\x00\xff\xe0"
+        self.claim = replace(self.claim, attachments=("entry_3",))
+        self.reviews["entry_3"] = replace(self.reviews["entry_2"], kind="structure")
         v = self.version()
         self.files.clear()
         self.tr.select(v, "chosen", reviews=self.reviews, skipped_dev="skip")
         views = self.tr.project()
         self.assertEqual(views["A"].entries, ())
-        self.assertEqual(views["R"].entries, (("entry_2", b"\x00\xff\xe0"),))
+        self.assertEqual(dict(views["R"].entries)["entry_3"], b"\x00\xff\xe0")
         self.assertEqual(views["H"].entries, views["P"].entries + views["R"].entries)
         self.assertEqual({w.prompt for w in views.values()}, {b"same"})
         report = self.tr.audit()
@@ -181,7 +199,7 @@ class TrainingTests(unittest.TestCase):
 
     def test_malformed_dependency(self):
         v = self.version()
-        self.reviews["entry_2"] = Review("law", (self.tr.prior,), "review", ("entry_9",))
+        self.reviews["entry_2"] = replace(self.reviews["entry_2"], needs=("entry_9",))
         with self.assertRaises(ValueError):
             self.tr.select(v, "orphan", reviews=self.reviews, skipped_dev="skip")
 

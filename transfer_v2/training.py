@@ -24,15 +24,8 @@ from transfer_review.review import (
 )
 
 from .feedback import fields, validate
+from .handoff import Review, check_claims, review_inventory
 from .plan import DEV_MAX, INTERACTIVE, VIEWS, limits
-
-
-@dataclass(frozen=True)
-class Review:
-    role: str
-    basis: tuple[str, ...]
-    record: str
-    needs: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -89,6 +82,8 @@ class Training:
         self.log = TrainingLog(scope, prior, reviewed_fields=frozenset(fields(scope.task)))
         self.prior = self.log.records[0].event_hash
         self.versions = {}
+        self._claims = {}
+        self._disclosure = None
         self.signatures = {}
         self.used = Counter()
         self.closed = set()
@@ -149,7 +144,7 @@ class Training:
         self.notes.append({"event": event, "evidence": sha(evidence)})
         return event
 
-    def register(self, program, *, dependencies, changes, entries, self_check):
+    def register(self, program, *, dependencies, changes, entries, self_check, claims=()):
         """A manifest and all transferable bytes are part of the version."""
         self._active()
         require(
@@ -162,8 +157,12 @@ class Training:
             "changes": changes,
             "self_check": self_check,
         }
+        descriptions = check_claims(entries, claims)
+        if descriptions:
+            meta["claims"] = descriptions
         event = self.log.register(candidate=encode(meta), entries=entries)
         self.versions[event] = (dict(entries), self_check)
+        self._claims[event] = claims
         self.signatures[event] = (sha(program), sha(dependencies))
         self.notes.append(dict(version=event, **meta, files={k: sha(v) for k, v in entries.items()}))
         return event
@@ -217,7 +216,9 @@ class Training:
         self.notes.append({"revision": event, "decision": sha(decision)})
         return event
 
-    def select(self, version, reason, *, reviews, unavailable=None, skipped_dev=None):
+    def select(
+        self, version, reason, *, reviews: dict[str, Review], unavailable=None, skipped_dev=None
+    ):
         """Explicit selection only. No best-Dev or latest-version fallback."""
         require(
             self.reason is None and text(reason) and version in self.versions,
@@ -229,6 +230,7 @@ class Training:
         )
         bodies, passed = self.versions[version]
         require(passed and set(reviews) == set(bodies), "Missing review or interface check")
+        disclosure = review_inventory(self.scope.task, bodies, self._claims[version], reviews)
         blockers = dict(unavailable or {})
         require(
             set(blockers) <= {"P", "R", "H"} and all(text(v) for v in blockers.values()),
@@ -238,10 +240,8 @@ class Training:
         parts = []
         for name, body in sorted(bodies.items()):
             check = reviews[name]
-            require(
-                isinstance(check, Review) and set(check.basis) <= self.support,
-                "Unknown evidence",
-            )
+            require(check.version == version, "Review is for another registered version")
+            require(set(check.basis) <= self.support, "Unknown evidence")
             parts.append(
                 Material(
                     name,
@@ -256,11 +256,16 @@ class Training:
                     body,
                 )
             )
+        decision = [reason, blockers, skipped_dev]
+        if bodies:
+            decision.append(disclosure)
         snap = self.log.freeze(
             version=version,
-            selection_record=encode([reason, blockers, skipped_dev]),
+            selection_record=encode(decision),
             materials=tuple(parts),
         )
+        if bodies:
+            self._disclosure = disclosure
         self.final, self.reason, self.unavailable = snap, reason, blockers
         self.skipped = skipped_dev
         for view in ("P", "R", "H"):
@@ -299,6 +304,7 @@ class Training:
         views = self.project()
         version = self.final.version if self.final else None
         return {
+            **({"disclosure": deepcopy(self._disclosure)} if self._disclosure else {}),
             "scope": asdict(self.scope),
             "events": [asdict(e) for e in self.log.records],
             "fit_used": dict(self.used),

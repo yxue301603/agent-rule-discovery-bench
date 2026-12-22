@@ -4,10 +4,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from transfer_review.checks.common import require
-from transfer_review.review import Scope, encode
+from transfer_review.review import Scope
 from transfer_review.review import sha as payload_hash
 
 from .feedback import fields, supply
+from .handoff import BOUNDARIES, Claim
 from .plan import INTERACTIVE, KEYS, VIEWS, limits, roster
 from .prompts import prompts
 from .training import Review, Training
@@ -27,6 +28,27 @@ REQUEST = {
     "prediction": PREDICTION,
     "counterexample": "checksum differs",
 }
+
+# Toy arithmetic, never examples for the trainer or official solve instructions.
+# Each description is part of the trainer's registered bytes and survives in R.
+SYNTHETIC = {
+    "structure": ("变化量为首尾差乘输入", "return (history[-1] - history[0]) * x"),
+    "dynamics": ("下一观测为末值加两倍输入", "return history[-1] + 2 * x"),
+    "performance": ("候选表现为末值减三倍输入", "return history[-1] - 3 * x"),
+    "refit": ("重新估计的水平为当前历史均值", "return sum(history) / len(history)"),
+}
+
+
+def toy_module(task):
+    boundary = BOUNDARIES[task]
+    prediction, implementation = SYNTHETIC[boundary.kind]
+    claim = Claim("toy", "entry_2", "合成历史非空且输入为数值", prediction, "下一观测与预期不同")
+    body = (
+        f"# {RULE} {claim.claim_id}\n"
+        f"# {claim.condition}，{claim.prediction}。反例为{claim.falsifier}。\n"
+        f"def estimate(history, x):\n    {implementation}\n"
+    )
+    return body.encode(), claim
 
 
 def example_summary(task):
@@ -59,14 +81,35 @@ def example(task, client, repeat, common, *, mode="normal"):
         training.abort("synthetic training interruption")
         return training
     files = {"entry_1": (f"# {FLOW}\ndef read_value(x):\n    return x\n").encode()}
-    reviews = {"entry_1": Review("procedure", (obs,), "fixture inspection")}
+    claims = ()
     if mode != "empty":
-        files["entry_2"] = encode({"example": RULE, "parameter": [1, 2]})
-        deps = ("entry_1",) if mode == "dependency" else ()
-        reviews["entry_2"] = Review("law", (obs,), "fixture inspection", deps)
+        files["entry_2"], claim = toy_module(task)
+        claims = (claim,)
     version = training.register(
-        SOURCE, dependencies=DEPENDENCIES, changes="first", entries=files, self_check=True
+        SOURCE,
+        dependencies=DEPENDENCIES,
+        changes="first",
+        entries=files,
+        self_check=True,
+        claims=claims,
     )
+    reviews = {
+        "entry_1": Review(
+            "procedure", (obs,), "fixture inspection", "procedure", "none", version=version
+        )
+    }
+    if claims:
+        boundary = BOUNDARIES[task]
+        deps = ("entry_1",) if mode == "dependency" else ()
+        reviews["entry_2"] = Review(
+            "law",
+            (obs,),
+            "fixture inspection",
+            boundary.kind,
+            "shared" if boundary.shared_state else "none",
+            deps,
+            version=version,
+        )
     request = training.request(version, **REQUEST)
     training.receipt(
         request,
@@ -82,6 +125,7 @@ def example(task, client, repeat, common, *, mode="normal"):
             dependencies=DEPENDENCIES,
             changes="second",
             entries=files,
+            claims=claims,
             self_check=True,
         )
         training.failed(training.request(v2, **REQUEST), b"fixture-local diagnostics")
@@ -105,7 +149,8 @@ def check_views(training, root):
         item.write(area)
         data = b"\n".join([item.prompt, *(b for _, b in item.entries)])
         require(
-            {k for k in MARKERS if k.encode() in data} == expected[view], "Unexpected handoff marker"
+            {k for k in MARKERS if k.encode() in data} == expected[view],
+            "Unexpected handoff marker",
         )
     return len(views)
 
@@ -136,7 +181,8 @@ def rehearse(cache=None):
                 tr = example(task, "codex", 1, common[task], mode=mode)
                 audit = tr.audit()
                 require(
-                    set(audit["unavailable"]) == blocked and set(audit["views"]) == set(VIEWS) - blocked,
+                    set(audit["unavailable"]) == blocked
+                    and set(audit["views"]) == set(VIEWS) - blocked,
                     "Missingness accounting",
                 )
                 if mode == "empty":

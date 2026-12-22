@@ -58,7 +58,43 @@ def decision(*, called, actual, replay=None):
 class Evidence:
     """One registered claim. Unit, origin, comparison and error are explicit."""
 
-    def __init__(self, *, claim_id, version, origin, target, condition, falsifier, error, baseline=None):
+    @classmethod
+    def inherited(cls, training, view, claim_id, *, origin, target, error, baseline=None):
+        """Link a tested claim to the actual selected bytes available to this view."""
+        audit = training.audit()
+        require(view in ("R", "H") and view in audit["views"], "No inherited law in this view")
+        claims = audit.get("disclosure", {}).get("claims", ())
+        claim = next((c for c in claims if c["claim_id"] == claim_id), None)
+        require(claim is not None, "Not a claim of the selected version")
+        files = audit["views"][view]["files"]
+        names = [claim["note"], *claim["attachments"]]
+        require(set(names) <= set(files), "Claim not available to this view")
+        evidence = cls(
+            claim_id=claim_id,
+            version=audit["selected"],
+            origin=origin,
+            target=target,
+            condition=claim["condition"],
+            falsifier=claim["falsifier"],
+            error=error,
+            baseline=baseline,
+        )
+        phases = {event["event_hash"]: event["phase"] for event in audit["events"]}
+        basis = {m["key"]: m["evidence"] for m in audit["material_reviews"]}
+        evidence.header["handoff"] = {
+            "snapshot": audit["snapshot"],
+            "view": view,
+            "prediction": claim["prediction"],
+            "files": {name: files[name]["sha256"] for name in names},
+            "basis": {name: {h: phases[h] for h in basis[name]} for name in names},
+            "origin_is_reviewer_judgment": True,
+        }
+        evidence.head = sha(encode(evidence.header))
+        return evidence
+
+    def __init__(
+        self, *, claim_id, version, origin, target, condition, falsifier, error, baseline=None
+    ):
         require(
             all(text(x) for x in (claim_id, version, origin, target, condition, falsifier)),
             "Incomplete claim description",
@@ -88,7 +124,8 @@ class Evidence:
         require((case, step) not in self.seen, "Duplicate claim at one decision")
         require(type(applicable) is bool and (applicable or prediction is None), "Outside scope")
         require(
-            (comparison is not None) == (self.header["baseline"] is not None and prediction is not None),
+            (comparison is not None)
+            == (self.header["baseline"] is not None and prediction is not None),
             "Missing or unregistered comparator",
         )
         if self.header["error"] == "absolute":
@@ -147,7 +184,8 @@ class Evidence:
                 "Match the registered prefix and provide both actions",
             )
             require(
-                decision(called=True, actual=actual, replay=replay) == action_status, "Replay disagrees"
+                decision(called=True, actual=actual, replay=replay) == action_status,
+                "Replay disagrees",
             )
         else:
             require(replay is None, "Unverified alternative action")
@@ -187,6 +225,9 @@ class Evidence:
             "predictions": sum(r["prediction"] is not None for r in records),
             "counterexamples": sum(r["counterexample"] is True for r in records),
             "changed": sum(r["use"] == "changed" for r in records),
+            "changed_with_checked_prediction": sum(
+                r["use"] == "changed" and r["error"] is not None for r in records
+            ),
         }
         for field in ("error", "baseline_error"):
             matched = [r[field] for r in records if r[field] is not None]

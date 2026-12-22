@@ -32,7 +32,7 @@
   },
   "boptest_wire_fit_steps": 14,
   "cli_mock_calls": 240,
-  "host_kit_sha256": "c568393eb550ebb2d02bdb8bdebef4fde0ac44b1e7096ddf36fd7c79909e7e72",
+  "host_kit_sha256": "f78f0b23aba2678c7b68937b114326d99ad49166feeb95f7f54ec8c747d3228f",
   "hpob_starts": 450,
   "hpob_verified_calls": 33825,
   "isolated_fit_steps": 33208,

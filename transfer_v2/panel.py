@@ -19,8 +19,9 @@ from transfer_review.review import (
     text,
 )
 
+from .handoff import package
 from .plan import VIEWS
-from .training import Training
+from .training import Training, View
 
 
 class Panel:
@@ -48,7 +49,9 @@ class Panel:
         require(not self.locked, "Panel is closed")
         scope = training.scope
         require(
-            isinstance(scope, Scope) and scope.task == self.task and sha(training.common) == self.prompt,
+            isinstance(scope, Scope)
+            and scope.task == self.task
+            and sha(training.common) == self.prompt,
             "Different task or question",
         )
         require(scope.lineage not in self.sources, "Training lineage reused")
@@ -59,7 +62,8 @@ class Panel:
         require(self.models.get(scope.client, system) == system, "Model or access changed")
         origin = (payload(panel), payload(order))
         require(
-            self.orders.get(scope.repeat, origin) == origin, "Different panel or order within repeat"
+            self.orders.get(scope.repeat, origin) == origin,
+            "Different panel or order within repeat",
         )
         record = training.audit()
         entries = {
@@ -91,12 +95,16 @@ class Panel:
     def freeze(self, slot, view, *, program, dependencies, visible):
         unit = self._open(slot, view)
         reviewed = unit["training"]["views"][view]
-        require(visible.inventory() == reviewed, "Program saw different handoff bytes")
+        require(
+            type(visible) is View and visible.inventory() == reviewed,
+            "Program saw different handoff bytes",
+        )
         submission = {
             "status": "frozen",
             "program": payload(program),
             "dependencies": payload(dependencies),
             "handoff": sha(encode(reviewed)),
+            "package": sha(package(program, visible)),
         }
 
         frozen = sha(
@@ -107,6 +115,8 @@ class Panel:
                     self.prompt,
                     slot,
                     view,
+                    unit["training"]["scope"],
+                    unit["training"]["snapshot"],
                     unit["access"],
                     unit["native_panel"],
                     unit["order"],
@@ -116,6 +126,72 @@ class Panel:
         )
         unit["programs"][view] = {**submission, "frozen_id": frozen}
         return frozen
+
+    def bundle(self, slot, view, *, program, dependencies, visible):
+        """Reconstruct the registered single-file callback, without launching it."""
+        unit = self._units[slot]
+        frozen = unit["programs"].get(view, {})
+        require(
+            frozen.get("status") == "frozen"
+            and type(visible) is View
+            and sha(encode(visible.inventory())) == frozen["handoff"]
+            and payload(program) == frozen["program"]
+            and payload(dependencies) == frozen["dependencies"],
+            "Different program, inputs or dependencies",
+        )
+        body = package(program, visible)
+        require(sha(body) == frozen["package"], "Different runnable package")
+        return body
+
+    def score_row(self, slot, *, unit, metric, direction, results):
+        """Bind native aggregates to sealed submissions and distinct material hashes.
+
+        Pass one receipt per frozen submission, including failed executions.
+        Missing and unavailable submissions already have a host-side record.
+        """
+        require(self.locked and slot in self._units, "Seal the panel before scoring")
+        record = self._units[slot]
+        slots = record["programs"]
+        require(
+            set(results) == {k for k, v in slots.items() if v["status"] == "frozen"},
+            "Expected a result for every frozen program",
+        )
+        row = {
+            "task": self.task,
+            "client": slot[0],
+            "repeat": slot[1],
+            "model": record["training"]["scope"]["model"],
+            "unit": unit,
+            "metric": metric,
+            "direction": direction,
+            "scores": {},
+            "inputs": {},
+            "panels": {},
+            "frozen_ids": {},
+            "missing": {},
+        }
+        for arm in VIEWS:
+            receipt = results.get(arm, {})
+            frozen = slots[arm]
+            if arm in results:
+                require(
+                    receipt.get("frozen_id") == frozen["frozen_id"]
+                    and receipt.get("panel") == record["native_panel"]
+                    and receipt.get("unit") == unit
+                    and receipt.get("metric") == metric
+                    and receipt.get("direction") == direction
+                    and "score" in receipt,
+                    "Score is not for this program, panel, unit or metric",
+                )
+            row["inputs"][arm] = frozen.get("handoff")
+            row["frozen_ids"][arm] = frozen.get("frozen_id")
+            row["panels"][arm] = receipt.get("panel")
+            row["scores"][arm] = receipt.get("score")
+            if row["scores"][arm] is None:
+                reason = receipt.get("reason", frozen.get("reason"))
+                require(text(reason), "Explain an undefined score")
+                row["missing"][arm] = reason
+        return row
 
     def calibrate(self, slot, view, *, data, dev_predictions, frozen_id):
         """NAB post-freeze calibration never issues a training receipt."""
@@ -144,11 +220,18 @@ class Panel:
             require(set(rec["programs"]) == set(VIEWS), "Record missing programs explicitly")
             if self.task == "nab":
                 require(
-                    all(p["status"] != "frozen" or "calibration" in p for p in rec["programs"].values()),
+                    all(
+                        p["status"] != "frozen" or "calibration" in p for p in rec["programs"].values()
+                    ),
                     "Uncalibrated program",
                 )
             records.append(deepcopy(rec))
         self.locked = True
-        header = {"task": self.task, "prompt": self.prompt, "protocol": self.protocol, "units": records}
+        header = {
+            "task": self.task,
+            "prompt": self.prompt,
+            "protocol": self.protocol,
+            "units": records,
+        }
         self._sealed = {"digest": sha(encode(header)), "record": header, "launch_enabled": False}
         return deepcopy(self._sealed)

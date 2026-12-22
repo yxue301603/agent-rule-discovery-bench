@@ -7,7 +7,6 @@ feedback is returned. The diagnostic verifies file loading, not scientific use.
 import argparse
 import json
 import math
-from base64 import b64encode
 from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -17,9 +16,10 @@ from preflight.development import IMAGES
 from preflight.fit_view import records, transcript
 from transfer_review.checks.common import publish, require, rows
 from transfer_review.plan import read
-from transfer_review.review import label, payload, sha
+from transfer_review.review import sha
 
 from .feedback import aggregate, terminal_hits
+from .handoff import package
 from .prompts import prompts
 from .rehearse import example
 
@@ -35,7 +35,9 @@ def read_summary(task, folder):
         result = aggregate("macro", {r["case_id"]: float(r["composite"]) for r in table})
         require(
             math.isclose(
-                result["composite"], read(folder / "summary.json")["native"]["composite"], rel_tol=1e-14
+                result["composite"],
+                read(folder / "summary.json")["native"]["composite"],
+                rel_tol=1e-14,
             ),
             "Recomputed composite",
         )
@@ -47,33 +49,6 @@ def read_summary(task, folder):
     archived = read(folder / "dev-offer.json")
     require(archived["dispatched"] is False, "Historical curve already dispatched")
     return terminal_hits(rows(folder / "targets.csv"), archived["content"]["curves"])
-
-
-def package(program, view):
-    """Transport a byte-exact inventory through the legacy one-file bridge.
-
-    The worker is alone in a fresh offline container. The source is executed
-    only there. Directory names, hashes, scope, reviewer and role stay outside.
-    """
-    payload(program)
-    require(
-        len(dict(view.entries)) == len(view.entries) and all(label(name) for name, _ in view.entries),
-        "Invalid entries",
-    )
-    encoded = {name: b64encode(raw) for name, raw in view.entries}
-    wrapper = f"""from base64 import b64decode as _decode
-from pathlib import Path as _Path
-
-_dir = _Path("materials")
-_dir.mkdir()
-for _name, _content in {encoded!r}.items():
-    _file = _dir / _name
-    _file.write_bytes(_decode(_content,validate=True))
-    _file.chmod(0o444)
-_dir.chmod(0o555)
-exec(compile(_decode({b64encode(program)!r},validate=True), "submission.py", "exec"),globals())
-"""
-    return wrapper.encode()
 
 
 DIAGNOSTIC = b"""import hashlib, json, sys

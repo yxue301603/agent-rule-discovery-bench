@@ -7,6 +7,8 @@ from preflight.projections import audit_common
 from transfer_review.checks.common import REPO, require
 from transfer_review.review import sha
 
+from .handoff import instructions
+
 HERE = Path(__file__).resolve().parent
 PHASES = {
     "prior": "看 Fit 前",
@@ -131,9 +133,14 @@ def messages(cache=None):
                     else fit.replace("每个起点的累计上限见题面。", "可以在给定数据内反复试验。")
                 )
                 + "\n\n验证范围与反馈按以下约定执行。"
-                + DEV[key],
+                + DEV[key]
+                + "\n\n"
+                + instructions(key),
                 "dev": dev,
                 "freeze": freeze
+                + "\n\n"
+                + instructions(key)
+                + "\n\n看到验证结果后若修改说明或附件，须重新登记一个版本。选择原版时只在选版记录里写理由。"
                 + "\n\n仅交一份最终指定的、已登记并通过接口自检的版本。可以指定先前版本。说明是否在验证集上运行过该版本。记录修改依据与已知反例，不按验证分数自动代选。",
                 "solve": "\n\n".join(
                     filter(
