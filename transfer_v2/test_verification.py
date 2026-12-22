@@ -19,7 +19,7 @@ from .priority import reference_folder
 class SuiteTests(unittest.TestCase):
     def test_plan_is_local_by_default(self):
         with TemporaryDirectory() as tmp:
-            home = Path(tmp) / "new machine"
+            home = Path(tmp) / "example workspace"
             out = home / "examples"
             jobs = suite.commands(home, out)
             self.assertEqual(len(jobs), 23)

@@ -7,7 +7,18 @@ import re
 import subprocess
 from transfer_review.checks.common import REPO, require
 
-REPORTS = ("开始前核对", "换机核查记录")
+REPORTS = ("开始前核对", "复现核查记录")
+
+
+def report_names(home):
+    """Keep the companion page linked by an existing local report pair."""
+    index = home / (REPORTS[0] + ".md")
+    if index.is_file():
+        names = set(re.findall(r"\]\(([\w-]+核查记录)\.html\)", index.read_text()))
+        if len(names) == 1:
+            return REPORTS[0], names.pop()
+    return REPORTS
+
 
 STYLE = """
 :root{--ink:#172842;--sub:#425574;--dim:#536682;--accent:#046b75;--bg:#f3f6fa;--border:#d4dfe9;
@@ -140,7 +151,8 @@ def render(home, base):
     toc = '<nav class="toc" aria-label="章节导航">' + "".join(links) + "</nav>"
     fragment = fragment.replace('<h2 id="part-1">', toc + '<h2 id="part-1">')
     require(len(links) >= 4 and '<div class="metrics">' in fragment, "Render failure")
-    alt = REPORTS[1] if base == REPORTS[0] else REPORTS[0]
+    primary, companion = report_names(home)
+    alt = companion if base == primary else primary
     html = f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{escape(title)}</title>
 <style>{style}{STYLE}</style></head><body id="start">
@@ -156,6 +168,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--home", type=Path, default=REPO.parent)
     a = p.parse_args()
-    for report in REPORTS:
+    for report in report_names(a.home):
         render(a.home, report)
         print("Rendered", report)

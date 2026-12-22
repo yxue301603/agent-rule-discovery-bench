@@ -60,7 +60,7 @@ tr:last-child td{font-weight:600;color:var(--teal)}
 </section>
 <p class="bullet">第二段能证明程序使用了当前题的反馈。要证明经验迁移，还要查这条关系何时提出、怎样经过验证，以及新题上有无这份经验的成绩差异。</p>
 </main>
-<footer><a href="bench-results/trace-reference/宏布局参考轨迹.csv">宏布局逐步记录</a><a href="bench-results/trace-reference/summary.json">两项核查原文</a><a href="换机核查记录.html">完整核查记录</a></footer>
+<footer><a href="bench-results/trace-reference/宏布局参考轨迹.csv">宏布局逐步记录</a><a href="bench-results/trace-reference/summary.json">两项核查原文</a><a href="开始前核对.html">评测前检查</a></footer>
 <script type="application/json" id="trace">{{TRACE}}</script>
 <script>
 const D=JSON.parse(document.getElementById('trace').textContent),q=id=>document.getElementById(id);

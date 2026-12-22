@@ -6,7 +6,7 @@
 
 ## 每项实际跑到哪一步
 
-| 任务 | 本次本机检查 | 结果与外推限制 |
+| 任务 | 检查范围 | 结果与外推限制 |
 |---|---|---|
 | [宏布局](reference.py) | 验证 10 个 Fit 和 6 个 Dev 起点，每起点 50 个已评布局、新增 200 次，合计 2,000 加 1,200 次新增评价 | 固定程序的逐题表与上次相同。Dev 按 3 张电路等权，回传 1 项综合分。部分初始坐标有复用 |
 | [COCO BBOB](reference.py) | Fit 的 864 个起点实际查询 1,042,327 次，Dev 的 576 个起点查询 697,275 次。核对每例不超过 100D | Dev 逐题表与目标表和旧记录一致。原始日志独立复算 Fit、Dev 各 7,344 条目标记录。只向训练者提供 6 个维度各 4 档的末步命中率。每格 Dev 只有 4 个实例，COCO 后处理会提示少于标准 15 个实例 |
@@ -74,4 +74,4 @@ python3 -B -S -m preflight.ioh_runs --refs ../bench-cache/refs
 
 ## 如何解释摘要
 
-[verification.json](verification.json) 由 `verify-local` 生成。它保留工作量、历史对照和适用范围，省去逐题输入、原始日志和账号信息。重新运行时，若机器没有旧的独立 Dev 存档，`matched_previous` 会显示为 `false`。本地仿真的耗时也会随负载改变。完整核查步骤见[安装与复现](SETUP.md)。
+[verification.json](verification.json) 由 `verify-local` 生成。它保留工作量、历史对照和适用范围，省去逐题输入、原始日志和账号信息。重新运行时，若没有单独保存的 Dev 参考记录，`matched_previous` 会显示为 `false`。本地仿真的耗时也会随负载改变。完整核查步骤见[安装与复现](SETUP.md)。

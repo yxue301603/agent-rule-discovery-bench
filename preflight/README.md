@@ -1,8 +1,10 @@
-# 新 Mac 上的测前准备
+# 数据准备与参考程序核查
 
-这个目录可用来核对十项任务的上游输入、生成 Fit 材料、回放已有参考结果、检查三个 CLI 的分阶段交接。所有示例都只做准备。没有正式模型、外折、反馈额度、试验条件或付费许可。**请勿把整个代码目录、缓存或外折父目录给参测程序。** 旧版存档含参考值和 Test 信息。
+[定稿协议](https://github.com/yxue301603/agent-rule-discovery-bench/blob/main/transfer_v2/PROTOCOL.md) · [四组对照的复现命令](https://github.com/yxue301603/agent-rule-discovery-bench/blob/main/transfer_v2/SETUP.md)
 
-## 在已经准备好的机器上
+本目录提供上游数据校验、Fit 数据导出、固定程序回放和模拟客户端检查。核查记录包含参考值及留出信息，只供评测端使用。
+
+## 复核已有记录
 
 以下命令从代码仓库根目录执行。需要同级的 `bench-env`、`bench-cache`、`bench-results`。主核对命令只读取已保存的输入与记录，不执行策略，不需要 Docker、网络或密钥。缺少记录会报错，不会帮你启动实验。
 
@@ -27,14 +29,14 @@ P=../bench-env/tools/bin/python
 
 ## 在只有代码的目录中
 
-保留同级的 `transfer_review`、`transfer`、`protocols` 和 `preflight`。仓库版本为 `867a2e6160cba1722a76b146f67fa1e4941e47ac`，其上新增本目录。以下两条只需 Python 3.11 或以上的标准库。
+以下两条命令只需 Python 3.11 或以上的标准库。
 
 ```bash
 python3 -B -m transfer_review check
 python3 -B -m unittest preflight.test_preflight
 ```
 
-新机器若需要创建环境，先装 Apple Silicon 版 uv、Node/npm、Git、7zz 或可解压 RAR 的工具、libomp 和 Docker Desktop。当前机器的 7zz 来自 Keka。原建筑仿真还需支持运行 Linux amd64 镜像。按 [版本清单](locks/) 准备的参考命令如下。**只有下面的安装步骤需要网络**，会在仓库同级下载数 GB 公开依赖和原数据。它不会自动生成全部核查记录。
+安装环境需要 Apple Silicon 版 uv、Node/npm、Git、7zz 或可解压 RAR 的工具、libomp 和 Docker Desktop。原建筑仿真还需支持运行 Linux amd64 镜像。按 [版本清单](locks/) 准备的参考命令如下。**只有下面的安装步骤需要网络**，会在仓库同级下载数 GB 公开依赖和原数据。它不会自动生成全部核查记录。
 
 ```bash
 export PATH="$PWD/../bench-env/bin:$PATH"
@@ -44,9 +46,9 @@ P=../bench-env/tools/bin/python
 "$P" -B -m preflight.inspect_fit --out ../bench-results/fit-recheck.json
 ```
 
-本机曾在临时目录重装全部项目 Python 环境及依赖，第二次通过缓存完成。`python3 -B -m preflight.rebuild_check --offline --out <新文件.json>` 可在已备齐缓存的 Mac 上重复。这一步复用已核验源文件、系统工具和解释器，未在空白机器重新下载全部资源或重建镜像。不要拷贝现有虚拟环境代替重建。若安装中断并留下半成品，先核对报错的组件，再用单独新目录和 `--home` 复现，保护已完成的证据。
+缓存齐备后，使用 `python3 -B -m preflight.rebuild_check --offline --out <新文件.json>` 检查 Python 依赖能否离线重建。此步骤复用已核验的源文件、系统工具和解释器，不下载资源或重建镜像。
 
-## 按当前方案单独复现两项参考例子
+## 复现宏布局与 BBOB 参考程序
 
 从空的输出目录开始，只在已有 `bench-env` 和 `bench-cache` 后使用。默认只打印命令。这里的“运行”仅指已经核过的参考程序和本地模拟回复。
 
@@ -54,9 +56,9 @@ P=../bench-env/tools/bin/python
 python3 -B -m preflight.priority both
 ```
 
-- `both --run` 从头生成共用材料、两项参考记录和轨迹说明，要求同级 `bench-results` 不存在或为空。耗时较长，包含 1,440 个独立的 Linux 进程环境。不会覆盖本机已有证据。
+- `both --run` 从头生成共用材料、两项参考记录和轨迹说明，要求同级 `bench-results` 不存在或为空。耗时较长，包含 1,440 个独立的 Linux 进程环境。不会覆盖已保存的证据。
 - 分步时依次用 `shared --run`、`macro --run`、`bbob --run`。分步完成后用 `"$P" -B -m preflight.trace_check --out ../bench-results/trace-reference` 生成两项的轨迹例子。已有材料时直接用 `both --verify`。
-- `preflight.priority` 的范围是首批两项与共用材料。前面的 `preflight` 总核查还会检查十项记录、图表、第三方历史资料和新机的独立回放，需要本机完整证据目录。源码包本身不含这些结果。
+- `preflight.priority` 的范围是首批两项与共用材料。前面的 `preflight` 总核查还会检查十项记录、图表、第三方参考资料及独立回放，需要完整证据目录。源码包本身不含这些结果。
 - 程序接口保留 [宏布局的四个方法](interfaces/macro.txt) 和 [BBOB 的 fmin 回调](interfaces/bbob.txt)。这是供审阅的字段转接草案。两个演示程序只用于回归，解题题面不含其代码。完成七步离线往返后，模型回复与正式模型路由仍未核实。
 - `preflight.forms` 可生成六份空记录表。它们便于整理已获允许的输出，未设置门槛、条件或评分权重。
 
@@ -93,9 +95,9 @@ P=../bench-env/tools/bin/python
 
 每个 `entry_*.jsonl` 第一行是接口的公开起始数据，随后每行是一笔合法评价的输入和观测。BBOB 包括评测端代为评价返回点的记录，不表示程序读取了返回后的观测。文件按这些公开内容的哈希编号，去掉跨题运行次序和原题号，题内顺序不变。宏布局保留原题本来允许的电路名、种子和耗时。展示顺序、Fit 读法、Dev 回传粒度等都是待审草案。
 
-本机核查资料齐全时可运行 `"$P" -B -m preflight.phase_check --verify` 逐步读回分开运行的两项记录，与合并回放和原生计分对照。耗时高于只读主检查。运行 `"$P" -B -m preflight.raw_coco --split` 可直接从 COCO 原始文件独立复算 14,688 条目标记录和 24 条 Dev 曲线。不加 `--split` 时只读取合并参考结果。另可运行 `"$P" -B -m preflight.runtime_probe --out <新目录>`，用固定回包检查提前返回、重复及超出预算时的计数和日志。去掉示例中的尖括号，改为未使用的路径。
+核查资料齐全时可运行 `"$P" -B -m preflight.phase_check --verify` 逐步读回分开运行的两项记录，与合并回放和原生计分对照。耗时高于只读主检查。运行 `"$P" -B -m preflight.raw_coco --split` 可直接从 COCO 原始文件独立复算 14,688 条目标记录和 24 条 Dev 曲线。不加 `--split` 时只读取合并参考结果。另可运行 `"$P" -B -m preflight.runtime_probe --out <新目录>`，用固定回包检查提前返回、重复及超出预算时的计数和日志。去掉示例中的尖括号，改为未使用的路径。
 
-## 在这台 Mac 上运行 Alchemy 参考核查
+## Alchemy 参考核查
 
 宿主管理输入，实际计算使用已安装的 Linux arm64 依赖。它只回放 Fit 与 Dev 的公开动作。Test 只做重置与静态结构核对。下面命令默认把 JSON 打印到终端。
 
@@ -125,5 +127,4 @@ docker run --rm --pull=never --read-only --network none --cap-drop ALL \
 ## 判断边界
 
 - 真实数据的参考方法复算只能说明接口、计数与评分可复查。模拟回复只证明所测请求的传递与隔离。二者都不证明模型已经找到了规律。
-- 校验参考记录时会在评测端读取既有全量归档、静态元数据和索引。新策略仅在协议得到确认之后才能用于 Test。不要把按折重叠的目录、评分表或这一整套核查档案发给模型。
-- 核对模型标识、服务、费用、训练额度和 Dev 回传字段后再决定接入。这里没有保存或索要密钥，也未安排自动运行。
+- 校验参考记录时会在评测端读取既有全量归档、静态元数据和索引。不要把按折重叠的目录、评分表或这一整套核查档案发给模型。

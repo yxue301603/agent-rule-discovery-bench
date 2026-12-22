@@ -64,7 +64,7 @@ thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%
 <section><h2>方案摘要</h2><textarea id="text" aria-label="方案摘要，可复制" rows="6" readonly></textarea>
 <footer><span class="note">复制文字后可在聊天里继续确认，不代表同意付费。</span><div><button class="clear" id="clear">清空</button> <button id="select">选中文字</button></div></footer>
 </section></main>
-<footer><a href="换机核查记录.html">查看核查记录</a><a href="bench-results/工作量.csv">完整工作量表</a><a href="agent-rule-discovery-bench/transfer_review/review.html">原始审议问题</a></footer>
+<footer><a href="开始前核对.html">评测前检查</a><a href="bench-results/工作量.csv">完整工作量表</a><a href="agent-rule-discovery-bench/transfer_review/review.html">原始审议问题</a></footer>
 <script type="application/json" id="data">{{COUNTS}}</script>
 <script>
 const q=id=>document.getElementById(id);

@@ -5,7 +5,7 @@ from pathlib import Path
 import subprocess
 from urllib.parse import unquote, urlsplit
 from transfer_review.checks.common import REPO, require, publish, digest
-from .reports import REPORTS
+from .reports import report_names
 from .choices import DOCUMENT, options
 
 
@@ -170,7 +170,7 @@ def verify(home, area, *, screenshots=False):
             "request",
             lambda req: external.append(req.url) if req.url.startswith(("http:", "https:")) else None,
         )
-        for i, stem in enumerate(REPORTS):
+        for i, stem in enumerate(report_names(home)):
             file = home / (stem + ".html")
             page.goto(file.as_uri(), wait_until="load")
             require(

@@ -12,13 +12,13 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 from transfer_review.checks.common import REPO, require, digest
 from transfer_review.plan import verify
 
-BASE = "867a2e6160cba1722a76b146f67fa1e4941e47ac"
+BASE = "4818ef0be1430dae889854b28e53778dbaf0a7a0"
 PREFIX = "agent-rule-discovery-bench/"
 ROSTER = Path(__file__).with_name("bundle-files.txt")
 TOP = ("protocols", "transfer", "transfer_review")
-START = """# 新机测前代码包
+START = """# 评测环境与数据核查工具
 
-从本目录执行以下命令，Python 3.11 及以上即可。它们核查已有证据、执行本机准备脚本的单元测试并打印两项参考复现计划。不会启动实验。
+从本目录执行以下命令，Python 3.11 及以上即可。它们核查已有证据、运行环境准备脚本的单元测试并打印两项参考复现计划。不会启动实验。
 
 ```bash
 python3 -B -m transfer_review check
@@ -26,9 +26,9 @@ python3 -B -m unittest preflight.test_preflight
 python3 -B -m preflight.priority both
 ```
 
-[准备和验证](preflight/README.md) · [上游协议审议稿](transfer_review/protocol.md) · [原始设置](transfer/tasks.md)
+[准备和验证](preflight/README.md) · [定稿协议](https://github.com/yxue301603/agent-rule-discovery-bench/blob/main/transfer_v2/PROTOCOL.md) · [原始设置](transfer/tasks.md)
 
-此包在公开提交 867a2e6 的三个相关目录基础上增加了本机准备脚本。原有参考存档含评测端数据，不能将本压缩包直接用作参测程序的工作目录。没有捆绑新机本地数据集、运行环境、聊天历史、凭据或正式实验任务。新机核查结果和讨论页面另存在工作目录。
+本工具包用于核对原生任务和参考数据。归档含评测端信息，只向参测程序提供当前阶段允许读取的输入。
 """
 
 

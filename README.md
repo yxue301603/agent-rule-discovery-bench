@@ -1,96 +1,55 @@
-# Agent 规律发现评测
+# Agent 规律发现与迁移评测
 
-**[从这里开始](transfer_v2/README.md)** · [协议定稿](transfer_v2/PROTOCOL.md) · [17 页 PDF](transfer_v2/PROTOCOL.pdf) · [七项决定](transfer_v2/DECISIONS.md) · [安装与复现](transfer_v2/SETUP.md) · [十项核查结果](transfer_v2/VERIFICATION.md)
+**研究问题**　Agent 从训练题的反馈中总结出一条可检验的规律后，能否在新题上用它改变决策、提高成绩？
 
-**研究问题**　Agent 能否从有限反馈中发现可检验的规律，并在新题上据此改变选择、提高成绩？主比较 H 对 P 让两个新会话获得同一份操作经验，只有 H 额外得到训练者提出的规律。另设 A 独立解题和 R 仅拿规律两个条件。
+[完整协议](transfer_v2/PROTOCOL.md) · [下载 PDF](transfer_v2/PROTOCOL.pdf) · [任务设置与依据](transfer_v2/DECISIONS.md) · [规律交接规则](transfer_v2/HANDOFF.md) · [代码与复现](transfer_v2/README.md)
 
-**[十项任务的交接规则](transfer_v2/HANDOFF.md)**　每条规律都有训练者自己写的说明。附件按目标分为结构估计、系统响应预测、候选性能预测、共同历史重拟合四类。
+## 核心对照
 
-**首轮范围**　v2 于 2026 年 12 月 22 日定稿。十项任务、三套 CLI、各三次独立重复，共 90 个配对单元。每个单元共享一次训练，每个 Fit 交互起点一份预算，训练者可申请 0–2 次完整 Dev 验证。A、P、R、H 分别交一份冻结程序。十项全部执行时最多生成 360 份程序。
+同一次训练产生两类材料。**操作经验**讲如何做题，例如如何生成候选布局。**规律**对环境作出可验证的预测，例如移动某两个模块后，线长会如何变化。每条规律都要说明适用条件和可能推翻它的观测。
 
-**当前状态**　已核对离线准备、合成交接与参考程序。公开工具不包含模型服务凭据或正式运行入口。尚未启动本轮模型实验或正式 Test。下方旧成绩适用各自的历史协议。
+四个独立的新会话使用相同的模型、题目、起点、查询预算和评分器，各写一份程序。唯一预设的组间差别是能读到哪些训练材料。
 
-从仓库根目录运行，前三条只需 Python 3.11 及以上的标准库。第四条列出带数据复核的命令，默认不会执行。
+| 组别 | 操作经验 | 规律 | 比较目的 |
+|---|:---:|:---:|---|
+| A 独立解题 | 无 | 无 | 提供基线 |
+| P 仅操作经验 | 有 | 无 | P 与 A 比较，衡量操作经验的收益 |
+| R 仅规律 | 无 | 有 | R 与 A 比较，衡量单独提供规律的收益 |
+| H 两者都有 | 有 | 有 | **H 与 P 比较，衡量已有操作经验时额外提供规律的收益** |
 
-```bash
-python3 -B -m transfer_v2 check
-python3 -B -m unittest discover -s transfer_v2 -t .
-python3 -B -m transfer_v2 rehearse
-python3 -B -m transfer_v2.suite --out ../reference-check
-```
+H 原样接收同一版本的 P 和 R。若训练者没有找到可靠规律，R 为空，H 和 P 收到相同材料，这次重复仍计入主表。
 
-整个仓库供评测端使用，含留出索引和历史答案。请仅向参测端交付当前阶段允许看到的输入。
+## 从训练到测试
 
-## 前一版评审资料
+1. **Fit 探索。** 训练者先记录已有假设，再看训练题。每个交互起点最多用一份预算，可分批探索和复盘。基础模型权重不变。
+2. **Dev 验证。** Fit 和 Dev 都属于 Train。训练者可随时申请 0–2 次完整 Dev，先提交候选程序和预期，再根据汇总分与运行状态修订。受理即计一次。训练结束时由训练者选定一个已登记、通过自检的版本。
+3. **Test 评测。** 按上表交接。每个新会话提交一份覆盖该任务全部 Test 的程序。该任务的 36 个位置全部冻结或登记缺失原因后，评测器才运行程序。程序可用题内反馈，模型不参与逐步决策。
 
-[先前的换机指南](transfer_review/README.md) · [原始划分依据](transfer_review/protocol.md) · [核查证据与小实验](transfer_review/verification.md) · [Mac 测前工具](preflight/README.md)
+Claude Code、Codex CLI、DSH 各独立重复三次。十项全部执行时，共 **90 次训练、最多 180 次完整 Dev 验证、360 份 Test 程序**。NAB 另有最多 36 次盲校准。各 CLI 分开报告。
 
-保留上一版的依赖、数据索引和核查记录。下列命令复核上一版的内容。
+## 十项任务
 
-```bash
-python -B -m transfer_review check
-python -B -m unittest discover -s transfer_review -t .
-python -B -m transfer_review rehearse
-```
+下表列出本协议的划分和 Test 条件。每项的原始设置、项目调整与 Dev 反馈见[任务设置与依据](transfer_v2/DECISIONS.md)。
 
-查看 [上一版离线核对表](transfer_review/review.html) 请先下载仓库再用浏览器打开。
+| 任务与目标 | Fit / Dev / Test | Test 起点与预算 | 主要指标 |
+|---|---|---|---|
+| 宏布局 · 缩短芯片连线 | 5 / 3 / 4 张电路 | 每张 2 个起点，每起点给 50 个已评布局，新增 200 次 | 综合分 ↑，过程占 70%，终点占 30% |
+| COCO BBOB · 找函数最小值 | 864 / 576 / 720 例 | 维度为 D 时最多评价 100D 次，首点计入 | 各维度预算末的目标命中比例 ↑ |
+| Symbolic Alchemy · 推断药剂作用 | 400 / 300 / 300 局 | 每局 10 轮，每轮最多 20 步 | 局均总回报 ↑ |
+| IOH/PBO · 优化二进制串 | 8 / 8 / 7 个函数 | 串长 n 为 16、64、100 时最多 100n² 次，625 时最多 5n² 次 | 64、625 维逐函数期望评价次数 ↓ |
+| HPO-B · 选择超参数 | 758 / 91 / 86 张表 | 每表 5 套起点，每套给 5 个观测，最多新增 100 次 | 末步遗憾 ↓ |
+| BOPTEST · 控制建筑能耗与舒适度 | 3 / 2 / 2 栋楼 | 每场预热 7 天，再按日控制 14 步 | 逐楼分列能耗、不适、费用等 |
+| NAB · 在线检测异常 | 23 / 18 / 17 条流 | 按时间顺序单遍打分，阈值仅在 Dev 校准 | 标准偏好归一化分数 ↑ |
+| ASlib SAT12-INDU · 选择求解器 | 700 / 351 / 116 题 | 第 1 外折测试，含特征成本，每题截止 1,200 秒 | 平均 PAR10 ↓ |
+| MovieLens 100K · 补全评分 | 60,000 / 20,000 / 20,000 条评分 | u1，给共同的 80,000 条历史评分，一次提交 | 均方根误差 ↓ |
+| M4 · 预测未来窗口 | 22,724,330 / 1,277,717 / 1,277,717 个时间点 | 10 万条序列，恢复完整历史，一次提交未来窗口 | 相对 Naive2 的 OWA ↓ |
 
-## 归档的 A/C 方案
+MovieLens 和 M4 的规律只传结构、公式、估参方法和拟合代码，由程序在共同历史上重新估参。PBO 若无法核实版本或目标尺度，保留登记并暂缓整项。BOPTEST 只在同版本内逐楼、逐指标比较。
 
-[此前的十项任务与 A/C 两组对照](transfer/README.md)
+## 怎样判断规律有效
 
-A 独立解题。C 在 Fit 上探索，按需提交 Dev，根据反馈修正假设，只把一份文字摘要传给新会话。两组锁定程序后，在相同 Test 起点和预算下配对评分。共 207 对、414 份正式程序，均为计划数。
+**先看成绩。** 在同一任务、CLI、模型版本和重复内配对。高分好的指标算 H − P，低分好的算 P − H，正值表示 H 更好。列出逐题原分、三次配对差、均值、范围、胜平负及缺失原因。不同任务不合成总分。
 
-- [十项任务、划分与预算依据](transfer/tasks.md) · [会话正文](transfer/prompts.md) · [任务清单](transfer/jobs.csv) · [经验传递与相关工作](transfer/README.md#经验怎样传到新题)
-- 从仓库根目录运行 `python -B -m transfer.protocol check`，再运行 `python -B -m unittest discover -s transfer -t .`。使用 Python 3.11 及以上，无需密钥。
-- 当前提供离线流程和接口复核。训练资源与停止规则待定。下方历史成绩不能当作两组实验结果。
+**再查行动。** H 提分说明这批材料有帮助。要判断具体规律是否发挥作用，还要核对它何时提出、是否在反馈前作出准确预测、程序是否调用了它。固定同一段历史、候选和随机状态，离线停用该规律，检查选择是否改变，避免追加查询。
 
-## 历史复验与原版运行入口
-
-**[原版评测协议与运行入口](protocols/README.md)** 包含六条路线、两个同论文备选入口、上游版本、分任务运行与核验命令。下文记录历史留出复验，二者的任务范围和评分口径分别保留。
-
-本仓库保存 2026-11-30 留出复验的冻结协议、原生 CLI 策略、逐步轨迹和成绩。Claude Code、Codex、DSH 各自在纯做题、通用提示、定向提示下独立生成三份策略。每份策略在同一任务的三个实例上运行。定向策略另做同代码反馈消融。
-
-## 查结果
-
-- [逐局结果](discovery_bench/replication_20261130/episodes.csv) 包含 729 个主测位置和 243 个反馈消融位置。按主协议统计时排除 `recovery=True` 的成绩；空成绩表示没有合法终点。
-- [原生分数](discovery_bench/replication_20261130/native_scores.csv) 按任务、CLI、提示和实例列出有效数和中位数。[配对对照](discovery_bench/replication_20261130/comparisons.csv) 单列胜负、缺失和收益。[源码消融](discovery_bench/replication_20261130/source_pairs.csv) 比较完整代码与预先指定的修改。
-- [冻结协议](discovery_bench/replication_20261130/protocol.json) 给出完整提示、模型、预算和判据。[Gset 修订](discovery_bench/replication_20261130/gset_amendment.json) 指定进入主结果的三个诱导子图。存档的父图轨迹仅供检查。
-- [复验报告](discovery_bench/replication_20261130/九项冻结名单与新实例复现.md) 含九项结果与局限。不同任务保留各自的原生单位。
-
-## 离线复算成绩
-
-从仓库根目录进入 `discovery_bench`。以下命令使用 Python 3.11+ 标准库，从存档策略与轨迹重新生成统计表，不调用模型。
-
-```powershell
-cd discovery_bench
-$env:FORMAL_PANEL = 'replication-final'
-python formal_five.py freeze
-python formal_results.py
-python replication_evidence.py
-python formal_pairing.py
-python replication_report.py
-```
-
-Linux 使用 `export FORMAL_PANEL=replication-final`。每个 `runs/<任务>/<CLI>/<提示>/<重复>/` 目录保存策略与逐步观测。发布包保留生成时长与失败标记，省略网关回执与生成失败日志。模型随机性和系统负载会影响重新采样及限时策略的结果。
-
-## 重跑环境或另行采样
-
-1. Windows 本轮使用 Python 3.13。在独立虚拟环境安装 `python -m pip install -r requirements.txt`。BBOB、WFG、IOH 与已附诱导图的 Gset 可以直接评分。
-2. 宏布局先运行 `python ../bbob-api/ext_agentic.py --prepare` 和 `python replication_assets.py`。LCBench 运行 `python prepare_lcbench.py`。MovieLens 从 [GroupLens](https://files.grouplens.org/datasets/movielens/ml-100k.zip) 下载原始压缩包，放到仓库根目录的 `tmp/ml-100k-selection.zip`。各适配器会校验文件。
-3. CompilerGym、BOPTEST 使用 Ubuntu 22.04 x86-64、Python 3.10。独立环境安装 `numpy==1.26.4 mini-racer==0.14.1 llvmlite==0.41.1 fmpy==0.3.20`，从 `discovery_bench` 运行 `python prepare_seven_linux.py`。设置 `LD_LIBRARY_PATH="$PWD/assets/compat/lib/x86_64-linux-gnu:$PWD/assets/compat/usr/lib/x86_64-linux-gnu"` 并导出，再在此环境评分。
-4. 安装相应原生 CLI，使 `claude`、`codex`、`dsh` 位于 PATH，或用 `DISCOVERY_DSH_CLI` 指定 DSH。生成策略时，设置环境变量 `DISCOVERY_API_KEY` 为实验适配器所用 DMX 网关的凭据。离线评分无需密钥。
-
-以下命令在单独目录用 BBOB 的一组演示生成和评分。从 `discovery_bench` 运行，其他组合可通过 `--tasks`、`--models`、`--arms` 和 `--draws` 选择。评分器默认复用已落盘的轨迹。要核对已有记录的动作与终点，使用 `audit`。
-
-```powershell
-$env:FORMAL_PANEL = 'replication-final'
-$env:FORMAL_REPLICATION_OUT = Join-Path (Get-Location) '../scratch/fresh'
-New-Item -ItemType Directory -Force $env:FORMAL_REPLICATION_OUT | Out-Null
-Copy-Item replication_20261130/gset_amendment.json $env:FORMAL_REPLICATION_OUT
-Copy-Item replication_20261130/graphs $env:FORMAL_REPLICATION_OUT -Recurse
-python formal_five.py freeze
-python formal_five.py generate --tasks bbob --models codex --arms targeted --draws 1
-python formal_five.py evaluate --tasks bbob --models codex --arms targeted --draws 1
-python formal_five.py audit --tasks bbob --models codex --arms targeted --draws 1
-```
+[离线检查与代码入口](transfer_v2/README.md) · [安装与复现](transfer_v2/SETUP.md) · [参考程序核查范围](transfer_v2/VERIFICATION.md)

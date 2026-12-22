@@ -1,4 +1,4 @@
-# 从公开源码到可复核的本机记录
+# 安装与离线复现
 
 在仓库根目录操作。只做结构检查时可以直接使用 Python 3.11 及以上的标准库。完整参考运行使用 Apple Silicon Mac、Linux 容器及本地 CPU，未用 GPU。所需数据和镜像没有打进 Git 仓库。
 
@@ -17,14 +17,14 @@ python3 -B -S -m transfer_v2.suite --out ../reference-check
 | 目录 | 用途 |
 |---|---|
 | 仓库内的 `transfer_v2/` | 首轮定稿、交接、汇总、回放与回读 |
-| [preflight/](../preflight/README.md) | 环境与命令行工具锁定、旧记录的核查、参考任务桥接 |
-| [transfer_review/](../transfer_review/README.md)、[transfer/](../transfer/README.md)、[protocols/](../protocols/README.md) | 旧方案、原生索引、只读证据及上游适配器。保留原目录名 |
-| 仓库同级的 `bench-env/`、`bench-cache/` | 本机解释器、上游输入、依赖和镜像的构建材料 |
+| [preflight/locks/](../preflight/locks/) | 解释器、客户端依赖与仿真镜像的版本清单 |
+| [原始索引](../transfer/index/)、[核查程序](../transfer_review/checks/)、[任务适配器](../protocols/) | 实例划分、参考数据检查与原生任务接口 |
+| 仓库同级的 `bench-env/`、`bench-cache/` | 解释器、上游输入、依赖和镜像的构建材料 |
 | 示例输出 `../reference-check/` | 评测端专用的题面、表格、日志和回执。可换成新目录 |
 
 ## 2　安装并核对依赖
 
-完整安装脚本面向 Apple Silicon。需要 Git、Apple Command Line Tools 中的 clang++、uv、Node.js 和 npm、libomp、7zz 或兼容的 RAR 解压工具，以及支持 Linux arm64 与 amd64 的 Docker。后者用于原建筑仿真。核对环境无需运行本机的付费 CLI。
+完整安装脚本面向 Apple Silicon。需要 Git、Apple Command Line Tools 中的 clang++、uv、Node.js 和 npm、libomp、7zz 或兼容的 RAR 解压工具，以及支持 Linux arm64 与 amd64 的 Docker。后者用于原建筑仿真。核对环境无需调用模型。
 
 ```bash
 export PATH="$PWD/../bench-env/bin:$PATH"
@@ -34,7 +34,7 @@ P=../bench-env/tools/bin/python
 ```
 
 - 上面两条安装命令需要网络，下载数 GB 公开资料和依赖。安装时会缓存原任务的完整归档，包括评测端留出数据。安装和验收不会给参测程序这些归档。
-- [锁定清单](../preflight/locks/)固定六套项目解释器、三套 Linux 依赖、两份 CLI 依赖树和六个 Docker 镜像。已用的 Python 版本为 3.13.7 和 3.11.18。两个版本对应不同任务，不能共用一个虚拟环境。构建镜像的摘要若与本机记录不同，还要复核该构建的实际运行结果。
+- [锁定清单](../preflight/locks/)固定六套项目解释器、三套 Linux 依赖、两份 CLI 依赖树和六个 Docker 镜像。已用的 Python 版本为 3.13.7 和 3.11.18。两个版本对应不同任务，不能共用一个虚拟环境。构建镜像的摘要若与锁定记录不同，还要复核该构建的实际运行结果。
 - IOH/PBO 单独核对 [2019 年 12 月的源码](https://github.com/IOHprofiler/IOHexperimenter/tree/45baf39da1ebd620d1a0607c4ef01d24e5e34673) 及 99 个原始文件。已有同一提交的 codeload 压缩包时，可把 `--fetch` 换作 `--zip /path/to/archive.zip`。已有完整目录时直接去掉 `--fetch`。
 - 已安装好时只运行下面两条核验命令，缺依赖时会指出问题。6 个镜像都应在本地。预装的旧目录不会被当成可覆盖的临时目录。
 
@@ -53,7 +53,7 @@ P=../bench-env/tools/bin/python
 "$P" -B -m transfer_v2.suite --out ../kit-check --only tests kit rehearse --run
 ```
 
-**完整离线参考复现**。请选择一个新的输出目录。会逐一启动大量本机容器，通常需要数小时。十项实际覆盖范围见[逐项记录](VERIFICATION.md)。全套都使用已审查的固定程序，模拟客户端没有外网连接。正式模型调用、留出集打分、真实研究结果都不在此步骤内。
+**完整离线参考复现**。请选择一个新的输出目录。会逐一启动多个本地容器，通常需要数小时。十项实际覆盖范围见[逐项记录](VERIFICATION.md)。全套都使用已审查的固定程序，模拟客户端没有外网连接。正式模型调用、留出集打分、真实研究结果都不在此步骤内。
 
 ```bash
 P=../bench-env/tools/bin/python
@@ -94,7 +94,7 @@ P=../bench-env/tools/bin/python
 "$P" -B -m transfer_v2 verify-local --cache ../bench-cache --results ../reference-check
 ```
 
-回读时重新生成题面和表格，复算宏布局、COCO 日志与 PBO 的固定 F1 通信，逐份核对客户端回执、控制器和其他任务的汇总。机器上如果有独立的 `movie-order.json` 和 `m4-compare.json`，还会额外比对原始顺序及 R 参照。摘要校验无法替代对所有数值计算的独立重做。
+回读时重新生成题面和表格，复算宏布局、COCO 日志与 PBO 的固定 F1 通信，逐份核对客户端回执、控制器和其他任务的汇总。如果结果目录中有独立的 `movie-order.json` 和 `m4-compare.json`，还会额外比对原始顺序及 R 参照。摘要校验无法替代对所有数值计算的独立重做。
 
 原有项目和上游宏布局的回归测试可另行运行，输出需指定新目录。
 
