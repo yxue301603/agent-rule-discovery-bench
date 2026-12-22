@@ -1,0 +1,8 @@
+{
+  "python:3.11.18-slim-bookworm": ["linux/arm64", "sha256:239247b4474bd06f64928957080b8b3f0e6b889288c1d1c9cbe77ad489628254"],
+  "python:3.13.7-slim-bookworm": ["linux/arm64", "sha256:adafcc17694d715c905b4c7bebd96907a1fd5cf183395f0ebc4d3428bd22d92d"],
+  "node:24.24.0-bookworm-slim": ["linux/arm64", "sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202"],
+  "r-base:4.4.3": ["linux/arm64", "sha256:de02cd988461e576056c4d79f7a5cc1c605c689d37ff8b1e6956f42bd0009009"],
+  "ubuntu:22.04": ["linux/amd64", "sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f"],
+  "rule-bop:0.9.0": ["linux/amd64", "sha256:87fbd16765176cfb6877f26e969abf886b7d8d263d49884e462d70aef05057f9"]
+}
