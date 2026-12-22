@@ -1,0 +1,9 @@
+本机程序交付接口草案，须经确认。以下是对原数值回调的字段转接，不要求使用任何特定算法。
+
+交一份 Python 模块，提供可无参数构造的 Strategy 类。每个起点一个新对象。按以下顺序调用。
+
+1. setup(self, spec, seed)。spec 是字典。visible_task_id、short_task、task_facts 和 objective 是原题公开说明，parameters 是原参数定义列表，budget 是新增评价次数。seed 是原起点种子。
+2. replay(self, history)。一次传入 50 条原始已评记录，顺序保留。每条字典含 trial_id、config、objectives、status，其中 objectives["hpwl"] 是线长。这一步不占新增次数。
+3. ask(self)。返回一个字典，键为 parameters 中每个 name，值为对应取值范围内的实数。一次提交完整的 64 个坐标。
+4. tell(self, config, hpwl, elapsed_seconds)。收到刚才建议的配置、原评测器返回的线长和耗时。修复后的坐标留在评测端。
+5. 按原题新增预算重复 ask 和 tell 200 次。评分由评测端根据原始观测完成。

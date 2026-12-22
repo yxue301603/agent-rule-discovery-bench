@@ -1,0 +1,7 @@
+本机程序交付接口草案，须经确认。沿用已有 fmin 回调的公开字段和返回值。不要求使用任何特定算法。
+
+交一份 Python 模块，提供 fmin(fun, x0) 函数。每实例重新开始。x0 是原生未评分的建议起点。返回一个长度为 D 的有限实向量。
+
+fun.dimension 给出 D，另有 number_of_objectives、number_of_constraints、initial_solution、lower_bounds、upper_bounds。上下界描述感兴趣的区间，提交向量不会被自动裁剪。调用 fun(x) 返回目标值。fun.evaluations 和 fun.final_target_hit 反映已用评价次数和最终目标命中状态。不会提供隐藏的目标值或问题编号。
+
+程序可以自行结束。评测端会在尚有预算时按原回调流程评价返回点，这次评价也占预算。重启、验证和重复点一律计次，每实例最多 100 × D 次。预算耗尽后不再调用目标函数。是否达到各档精度由评测端另记。
