@@ -1,4 +1,6 @@
-# 十项任务与 A/C 两组对照
+# 两组对照（归档）
+
+当前评测采用[四组定稿协议](https://github.com/yxue301603/agent-rule-discovery-bench/blob/main/transfer_v2/PROTOCOL.md)。下文用于复核既有记录。
 
 **研究问题**　在相同的测试题和任务预算下，训练中发现、检验和修正的规律，能否通过文字摘要帮助新会话写出更有效的求解程序？
 

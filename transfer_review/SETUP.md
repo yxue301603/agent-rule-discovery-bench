@@ -1,10 +1,12 @@
-# 在目标机器上准备和复核
+# 参考数据准备与核查
 
-先读 [协议](protocol.md) 和 [核查结果](verification.md)。以下命令只准备原始任务输入或运行宿主侧参考核查。没有模型执行入口，不需要 CLI 凭据、GPU 或后台服务。BOPTEST 这里只复核配置和已归档 KPI，重新跑楼宇仿真有独立的 Linux 依赖。
+[定稿协议](https://github.com/yxue301603/agent-rule-discovery-bench/blob/main/transfer_v2/PROTOCOL.md) · [核查记录](verification.md)
 
-## 1. 拷贝并检查
+以下命令只准备原始任务输入或运行宿主侧参考核查。没有模型执行入口，不需要 CLI 凭据、GPU 或后台服务。BOPTEST 这里只复核配置和已归档 KPI，重新跑楼宇仿真有独立的 Linux 依赖。
 
-使用交付的 ZIP，解压并进入包含 `transfer_review`、`transfer`、`protocols` 三个目录的根目录。也可以取得完整仓库。
+## 1. 获取源码并检查
+
+在仓库根目录运行以下核查命令。
 
 ```bash
 git clone https://github.com/yxue301603/agent-rule-discovery-bench.git
@@ -14,7 +16,7 @@ python -B -m unittest discover -s transfer_review -t .
 python -B -m transfer_review rehearse
 ```
 
-如果命令名为 `python3`，请替换 `python`。以上只用标准库。归档索引是输入的一部分，不在目标机器重新随机抽题。旧版生成脚本依赖早期目录布局，调用新版无需重建它们。
+如果命令名为 `python3`，请替换 `python`。以上只用标准库。核查使用仓库中的固定索引，无需重新抽题。
 
 ## 2. 按需建环境
 
@@ -75,7 +77,7 @@ python3.11 -m venv ../bench-env/alchemy
 | alchemy | `dm_alchemy.zip` 或完整的 `cache/dm_alchemy-版本号`，以及 `agent_events.tar.gz` | [固定源代码](https://github.com/google-deepmind/dm_alchemy/tree/68a26254b5c0f15e84fa0c15d66bf0c626ede8e0)与[参考事件](https://storage.googleapis.com/dm-alchemy/agent_events.tar.gz) |
 | hpob | `hpob_handler.py`、`methods/random_search.py`、`bo-initializations.json`、三份 `meta-*-dataset.json`。保留 methods 子目录 | [代码](https://github.com/machinelearningnuremberg/HPO-B/tree/f16c0c52c27ba4e928dd3ad648231726cb06a9ab)及[完整数据](https://huggingface.co/datasets/Sebastianpinar/hpob/tree/6b7a3fe1798b8058878f915e292a617be40f849b) |
 | pbo | 安装 `ioh==0.4.2`。无需下载题目 | [IOH v0.4.2](https://github.com/IOHprofiler/IOHexperimenter/tree/v0.4.2) |
-| boptest | 原版目录，含 `baselines` 和 `testcases`。归档检查不需要原机器的日志 | [BOPTEST v0.9.0](https://github.com/ibpsa/project1-boptest/tree/v0.9.0)与[文件锁](../protocols/boptest/upstream.json) |
+| boptest | 原版目录，含 `baselines` 和 `testcases`。归档检查可直接使用公开的指标表 | [BOPTEST v0.9.0](https://github.com/ibpsa/project1-boptest/tree/v0.9.0)与[文件锁](../protocols/boptest/upstream.json) |
 | nab | `nabsrc.zip`。校验使用到的 122 个成员和原生评分器，允许压缩包根目录名不同 | [NAB ea702d7](https://github.com/numenta/NAB/tree/ea702d75cc2258d9d7dd35ca8e5e2539d71f3140) |
 | aslib | 5 个 ARFF 和 `description.txt`，本地文件名统一加 `SAT12-INDU_` 前缀 | [ASlib 551b22b](https://github.com/coseal/aslib_data/tree/551b22beef8df17de59286b4822ef720e0aa4d6f/SAT12-INDU) |
 | movielens | 原包保存为 `ml-100k-selection.zip`，无需解压 | [GroupLens ML-100K](https://files.grouplens.org/datasets/movielens/ml-100k/) |
