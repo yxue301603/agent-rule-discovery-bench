@@ -1,4 +1,6 @@
-# 评测代码与复现
+# 评测代码与复现（v2 归档）
+
+> 此页保留旧版设定，供查阅历史方法。请以[现行评测协议](../PROTOCOL.md)和 [BBOB 单元表](../BBOB_UNITS.csv) 为准。
 
 [协议全文](PROTOCOL.md) · [PDF](PROTOCOL.pdf) · [任务设置与依据](DECISIONS.md) · [各任务可以传递的规律](HANDOFF.md) · [安装](SETUP.md) · [离线核查记录](VERIFICATION.md)
 

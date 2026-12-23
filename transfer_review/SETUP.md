@@ -1,6 +1,6 @@
 # 参考数据准备与核查
 
-[定稿协议](https://github.com/yxue301603/agent-rule-discovery-bench/blob/main/transfer_v2/PROTOCOL.md) · [核查记录](verification.md)
+[现行协议](https://github.com/yxue301603/agent-rule-discovery-bench/blob/main/PROTOCOL.md) · [核查记录](verification.md)
 
 以下命令只准备原始任务输入或运行宿主侧参考核查。没有模型执行入口，不需要 CLI 凭据、GPU 或后台服务。BOPTEST 这里只复核配置和已归档 KPI，重新跑楼宇仿真有独立的 Linux 依赖。
 

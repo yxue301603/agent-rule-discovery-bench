@@ -1,6 +1,6 @@
 # 数据准备与参考程序核查
 
-[定稿协议](https://github.com/yxue301603/agent-rule-discovery-bench/blob/main/transfer_v2/PROTOCOL.md) · [四组对照的复现命令](https://github.com/yxue301603/agent-rule-discovery-bench/blob/main/transfer_v2/SETUP.md)
+[现行协议](https://github.com/yxue301603/agent-rule-discovery-bench/blob/main/PROTOCOL.md) · [历史四组对照的复现命令](https://github.com/yxue301603/agent-rule-discovery-bench/blob/main/transfer_v2/SETUP.md)
 
 本目录提供上游数据校验、Fit 数据导出、固定程序回放和模拟客户端检查。核查记录包含参考值及留出信息，只供评测端使用。
 

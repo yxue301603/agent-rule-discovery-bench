@@ -1,4 +1,6 @@
-# 十项任务的评测设置与依据
+# 十项任务的评测设置与依据（v2 归档）
+
+> 此页保留旧版设定，供查阅历史方法。请以[现行评测协议](../PROTOCOL.md)和 [BBOB 单元表](../BBOB_UNITS.csv) 为准。
 
 **v2 协议定稿**　[协议全文](PROTOCOL.md) · [四组交接规则](HANDOFF.md) · [划分与预算代码](https://github.com/yxue301603/agent-rule-discovery-bench/blob/main/transfer_v2/plan.py) · [Dev 反馈字段](feedback.py)
 

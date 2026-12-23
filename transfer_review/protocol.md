@@ -1,6 +1,6 @@
 # 黑盒规律发现与迁移评测协议（归档）
 
-[当前评测协议](https://github.com/yxue301603/agent-rule-discovery-bench/blob/main/transfer_v2/PROTOCOL.md)
+[当前评测协议](https://github.com/yxue301603/agent-rule-discovery-bench/blob/main/PROTOCOL.md)
 
 **研究问题**　Agent 能否从黑盒反馈中找出可以检验的关系，用新观测校正它，并在新题上利用它提高原任务成绩？
 

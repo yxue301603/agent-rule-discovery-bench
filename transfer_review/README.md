@@ -1,6 +1,6 @@
 # 参考数据与接口核查
 
-当前评测采用[四组定稿协议](https://github.com/yxue301603/agent-rule-discovery-bench/blob/main/transfer_v2/PROTOCOL.md)。本目录保留原生数据索引的校验程序、参考回放和配套资料。
+参见[现行协议](https://github.com/yxue301603/agent-rule-discovery-bench/blob/main/PROTOCOL.md)。本目录保留原生数据索引的校验程序、参考回放和配套资料。
 
 | 想了解什么 | 从这里开始 |
 | --- | --- |
