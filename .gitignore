@@ -8,3 +8,10 @@ discovery_bench/assets/
 discovery_bench/downloads/
 bbob-api/outputs/
 *.npy
+.secrets/
+*.keys
+*.sqlite3*
+bbob-runs/
+prepared_same/
+prepared_crossgroup/
+*.private.json

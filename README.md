@@ -6,10 +6,21 @@
 
 | 能力 | BBOB 如何换题 | Test 对照 | 入口 |
 | --- | --- | --- | --- |
-| ① 同函数规律复用 | 固定函数与维度，换实例。144 个单元 | H、R、P，主看 H − P | [协议与十项任务](PROTOCOL.md) · [PDF](PROTOCOL.pdf) · [144 个单元](BBOB_UNITS.csv) |
+| ① 同函数规律复用 | 固定函数与维度，换实例。144 个单元 | H、R、P，主看 H − P | [协议与十项任务](PROTOCOL.md) · [PDF](PROTOCOL.pdf) · [144 个单元](BBOB_UNITS.csv) · [同函数入口](bbob_same/) |
 | ② 跨组方法迁移 | 固定维度，整组留出。五折共 30 个单元 | A、M0、M1，主看 M1 − M0 | [跨组协议](bbob_crossgroup/DESIGN.md) · [代码与用法](bbob_crossgroup/) · [30 个单元](bbob_crossgroup/schedule/units.csv) |
 
 第一项研究已发现的规律能否复用。第二项研究发现规律的方法能否迁移到未见过的函数组。两项共用原始题号，分开训练、交接和报告。下文介绍第一项。
+
+## 从哪里开始
+
+两套评测分别运行 `python -m bbob_same` 和 `python -m bbob_crossgroup`。先看[执行指南](bbob_runner/README.md)，其中列出了环境配置、待填写的运行参数、审批摘要、回执、费用和中断恢复。两个入口都支持 Claude Code、Codex CLI 和 DSH。可先在仓库根目录生成题单，不需要密钥。
+
+```sh
+python3 -B -m bbob_same plan --out prepared_same
+python3 -B -m bbob_crossgroup plan --out prepared_crossgroup
+```
+
+`plan` 只排题，`doctor` 只核对环境，`prepare` 只固定任务与未评分起点。只有 `run` 和 `resume` 可以连接付费模型。全量包含三个 CLI 各三次重复。每套有 19,440 个 Test 作答位置。此处没有发布模型成绩。
 
 ## 一次训练，三种测试条件
 
@@ -41,4 +52,4 @@ P 仍能在测试题内利用反馈重新推断关系。H 对 P 衡量的是提�
 
 ## 文档与历史实现
 
-第一项以根目录的[评测协议](PROTOCOL.md)为准。[逐题划分及来源](transfer/index/)保留原始题目索引。[历史实现](transfer_v2/README.md)用于核对原有任务接口和评分，其分组、验证次数与训练范围属于旧版。两项评测均尚未接入真实客户端。第二项的题单生成、交接接口和统计代码位于独立的 [bbob_crossgroup](bbob_crossgroup/) 目录。
+第一项以根目录的[评测协议](PROTOCOL.md)为准。[逐题划分及来源](transfer/index/)保留原始题目索引。[历史实现](transfer_v2/README.md)用于核对原有任务接口和评分，其分组、验证次数与训练范围属于旧版。当前两项 BBOB 使用[共同执行器](bbob_runner/)和独立交接规则。其余任务的历史代码不受这次更新影响。

@@ -1,0 +1,9 @@
+{
+  "name": "clients-linux",
+  "private": true,
+  "dependencies": {
+    "@anthropic-ai/claude-code": "2.1.353",
+    "@deepseek-ai/dsh": "0.3.0-rc.4",
+    "@openai/codex": "0.178.0-alpha.5"
+  }
+}

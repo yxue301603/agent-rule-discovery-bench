@@ -1,26 +1,27 @@
 """Produce non-executable planning files from the approved project index."""
 
 from __future__ import annotations
+
 import csv
 import json
 from pathlib import Path
 
 from .design import (
     ARMS,
-    SLOTS,
+    DEV_TARGETS,
     DIMS,
     GROUPS,
-    DEV_TARGETS,
     IDS,
     INDEX,
     PROTOCOL,
+    SLOTS,
     Unit,
-    plans,
-    inventory,
     assignments,
+    inventory,
+    plans,
     test_slots,
 )
-from .prompts import prior, fit, solve
+from .prompts import fit, prior, solve
 
 
 def csv_file(path, fields, rows):
@@ -39,9 +40,14 @@ def table(path, rows):
 
 
 def make(out, index=INDEX):
+    from bbob_runner.tasks import card
+
     stats = inventory(index)
     out = Path(out)
     out.mkdir(parents=True, exist_ok=False)
+    (out / "tools").mkdir()
+    for stage, label in (("prior", "before"), ("fit", "explore"), ("test", "solve")):
+        (out / "tools" / f"{label}.txt").write_text(card("cross", stage), encoding="utf-8")
     table(out / "units.csv", plans())
     table(out / "cases.csv", assignments())
     table(

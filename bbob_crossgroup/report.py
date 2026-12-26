@@ -1,12 +1,14 @@
-"""Future, read-only analysis of committed Test receipts. Never imports or runs a solver."""
+"""Read-only analysis of committed Test receipts. Never imports or runs a solver."""
 
 from __future__ import annotations
-from collections import Counter, defaultdict
-import json
-from pathlib import Path
-import statistics
 
-from .design import ARMS, PROTOCOL, REPEATS, SLOTS, TARGET_COUNT, function_of, require
+import json
+import statistics
+from collections import Counter, defaultdict
+from pathlib import Path
+
+from . import design as cross
+from .design import REPEATS, TARGET_COUNT, function_of, require
 from .metrics import ert, grid
 from .plan import table
 from .records import check
@@ -25,7 +27,7 @@ def _csv(path, data):
     table(path, ({k: safe(v) for k, v in row.items()} for row in data))
 
 
-def read(path):
+def read(path, check=check):
     results, raw, models, sources, starts, tools, runs = {}, {}, {}, {}, {}, {}, set()
     with Path(path).open(encoding="utf-8-sig") as stream:
         for n, line in enumerate(stream, 1):
@@ -72,10 +74,14 @@ def _compare(x, y):
     return 100 * (x.hits - y.hits) / TARGET_COUNT, _outcome(x.hits - y.hits)
 
 
-def _case_rows(slots, raw, results, models):
+def _unit(unit):
+    return {"fold": unit.fold} if hasattr(unit, "fold") else {"function": unit.function}
+
+
+def _case_rows(slots, raw, results, models, arms):
     for s in slots:
         for c in s.unit.cases("test"):
-            for a in ARMS:
+            for a in arms:
                 key = s.key, a, c
                 r, v = raw.get(key, {}), results.get(key)
                 yield {
@@ -83,7 +89,7 @@ def _case_rows(slots, raw, results, models):
                     "cli": s.client,
                     "model": models[s.key],
                     "repeat": s.repeat,
-                    "fold": s.unit.fold,
+                    **_unit(s.unit),
                     "dimension": s.unit.dimension,
                     "case": c,
                     "arm": a,
@@ -100,21 +106,21 @@ def _case_rows(slots, raw, results, models):
                 }
 
 
-def _pairs(slots, results, models, sources):
+def _pairs(slots, results, models, sources, comparisons):
     for s in slots:
         for c in s.unit.cases("test"):
-            for a, b in CONTRASTS:
+            for a, b in comparisons:
                 x, y = (results.get((s.key, arm, c)) for arm in (a, b))
                 delta, sign = _compare(x, y)
                 same = None
-                if x and y and b == "M0":
+                if x and y and (a, b) == comparisons[0]:
                     same = sources[s.key, a][1] == sources[s.key, b][1]
                 yield {
                     "slot": s.key,
                     "cli": s.client,
                     "model": models[s.key],
                     "repeat": s.repeat,
-                    "fold": s.unit.fold,
+                    **_unit(s.unit),
                     "dimension": s.unit.dimension,
                     "case": c,
                     "comparison": f"{a}-{b}",
@@ -126,18 +132,19 @@ def _pairs(slots, results, models, sources):
                 }
 
 
-def _panels(slots, models):
-    """Materialize all five folds even if only part of a dimension is present."""
+def _panels(slots, models, roster):
+    """Materialize all units even if only part of a dimension is present."""
     by_model = sorted({(s.client, models[s.key], s.repeat, s.unit.dimension) for s in slots})
     for cli, model, rep, dim in by_model:
         base = {"cli": cli, "model": model, "repeat": rep, "dimension": dim}
-        members = [s for s in SLOTS if (s.client, s.repeat, s.unit.dimension) == (cli, rep, dim)]
+        members = [s for s in roster if (s.client, s.repeat, s.unit.dimension) == (cli, rep, dim)]
         all_cases = []
         for s in members:
             # A different model's slot cannot fill a gap here.
             slot = s.key if models.get(s.key) == model else None
             cases = [(slot, c) for c in s.unit.cases("test")]
-            yield {**base, "scope": f"G{s.unit.fold}"}, cases
+            scope = f"G{s.unit.fold}" if hasattr(s.unit, "fold") else f"f{s.unit.function:02d}"
+            yield {**base, "scope": scope}, cases
             all_cases.extend(cases)
         yield {**base, "scope": "all_24"}, all_cases
 
@@ -160,11 +167,11 @@ def _curve(base, arm, values):
         }
 
 
-def _targets(slots, results, models):
+def _targets(slots, results, models, arms):
     for s in slots:
         for f in s.unit.functions("test"):
             cases = [c for c in s.unit.cases("test") if function_of(c) == f]
-            for a in ARMS:
+            for a in arms:
                 xs = [results[s.key, a, c] for c in cases if (s.key, a, c) in results]
                 for j, threshold in enumerate(grid()):
                     hit, cost, value = ert(xs, j) if len(xs) == len(cases) else (None, None, None)
@@ -174,7 +181,7 @@ def _targets(slots, results, models):
                         "model": models[s.key],
                         "repeat": s.repeat,
                         "dimension": s.unit.dimension,
-                        "fold": s.unit.fold,
+                        **_unit(s.unit),
                         "function": f,
                         "arm": a,
                         "j": j,
@@ -187,9 +194,9 @@ def _targets(slots, results, models):
                     }
 
 
-def _scores(panels, results):
+def _scores(panels, results, arms):
     for base, cases in panels:
-        for arm in ARMS:
+        for arm in arms:
             xs = [results[s, arm, c] for s, c in cases if (s, arm, c) in results]
             total = len(cases) * TARGET_COUNT
             hits = sum(v.hits for v in xs) if len(xs) == len(cases) else None
@@ -204,9 +211,9 @@ def _scores(panels, results):
             }
 
 
-def _contrasts(panels, results, sources):
+def _contrasts(panels, results, sources, comparisons):
     for base, cases in panels:
-        for a, b in CONTRASTS:
+        for a, b in comparisons:
             pairs = [
                 (s, results[s, a, c], results[s, b, c])
                 for s, c in cases
@@ -216,7 +223,7 @@ def _contrasts(panels, results, sources):
             counts = Counter(map(_outcome, deltas))
             complete = len(pairs) == len(cases)
             same = None
-            if b == "M0":
+            if (a, b) == comparisons[0]:
                 same = sum(sources[s, a][1] == sources[s, b][1] for s in {p[0] for p in pairs})
             yield {
                 **base,
@@ -231,7 +238,7 @@ def _contrasts(panels, results, sources):
             }
 
 
-def _side_by_side(scores, contrasts):
+def _side_by_side(scores, contrasts, primary):
     """One row per actual model, dimension, held-out group and repeat."""
     keys = ("cli", "model", "dimension", "scope", "repeat")
     wide = {}
@@ -244,7 +251,7 @@ def _side_by_side(scores, contrasts):
         dest = wide[tuple(r[x] for x in keys)]
         code = r["comparison"].replace("-", "_minus_")
         dest[code + "_pp"] = r["delta_pp"]
-        if r["comparison"] == "M1-M0":
+        if r["comparison"] == primary:
             dest["primary_paired"] = r["paired"]
             dest["primary_wins"] = r["wins"]
             dest["primary_ties"] = r["ties"]
@@ -280,12 +287,13 @@ def _repetitions(rows, label, metric):
         }
 
 
-def make(path, destination):
-    run, values, raw, models, sources = read(path)
-    slots = [s for s in SLOTS if s.key in models]
-    panels = list(_panels(slots, models))
-    scores = list(_scores(panels, values))
-    contrasts = list(_contrasts(panels, values, sources))
+def make(path, destination, *, design=cross, checker=check, comparisons=CONTRASTS):
+    arms = design.ARMS
+    run, values, raw, models, sources = read(path, checker)
+    slots = [s for s in design.SLOTS if s.key in models]
+    panels = list(_panels(slots, models, design.SLOTS))
+    scores = list(_scores(panels, values, arms))
+    contrasts = list(_contrasts(panels, values, sources, comparisons))
     out = Path(destination)
     out.mkdir(parents=True, exist_ok=False)
     _csv(
@@ -306,22 +314,22 @@ def make(path, destination):
                 ),
                 "unreported": sum((s.key, a, c) not in raw for c in s.unit.cases("test")),
             }
-            for s in SLOTS
-            for a in ARMS
+            for s in design.SLOTS
+            for a in arms
         ),
     )
-    _csv(out / "cases.csv", _case_rows(slots, raw, values, models))
-    _csv(out / "pairs.csv", _pairs(slots, values, models, sources))
-    _csv(out / "side_by_side.csv", _side_by_side(scores, contrasts))
+    _csv(out / "cases.csv", _case_rows(slots, raw, values, models, arms))
+    _csv(out / "pairs.csv", _pairs(slots, values, models, sources, comparisons))
+    _csv(out / "side_by_side.csv", _side_by_side(scores, contrasts, "-".join(comparisons[0])))
     _csv(out / "scores.csv", scores)
     _csv(out / "contrasts.csv", contrasts)
     _csv(out / "score_repeats.csv", _repetitions(scores, "arm", "score"))
     _csv(out / "contrast_repeats.csv", _repetitions(contrasts, "comparison", "delta_pp"))
-    _csv(out / "ert.csv", _targets(slots, values, models))
+    _csv(out / "ert.csv", _targets(slots, values, models, arms))
 
     def curves():
         for base, cases in panels:
-            for a in ARMS:
+            for a in arms:
                 rows = [values[s, a, c] for s, c in cases if (s, a, c) in values]
                 if len(rows) == len(cases):
                     yield from _curve(base, a, rows)
@@ -329,11 +337,11 @@ def make(path, destination):
     if any(row["valid"] == row["expected"] for row in scores):
         _csv(out / "ecdf.csv", curves())
     summary = {
-        "protocol": PROTOCOL,
+        "protocol": design.PROTOCOL,
         "run": run,
         "slots_seen": len(slots),
-        "slots_planned": len(SLOTS),
-        "expected_full_rows": sum(len(s.unit.cases("test")) * len(ARMS) for s in SLOTS),
+        "slots_planned": len(design.SLOTS),
+        "expected_full_rows": sum(len(s.unit.cases("test")) * len(arms) for s in design.SLOTS),
         "rows_received": len(raw),
         "rows_scored": len(values),
         "ecdf_complete_panels_only": True,

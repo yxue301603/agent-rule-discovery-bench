@@ -20,6 +20,10 @@
 
 带有函数和组号的表、程序原件的摘要值、计分用阈值、真实文件路径、回执、模型凭证、复核材料只能放在评测端。不要把整个目录当作 Agent 工程目录。
 
+## 对应执行代码
+
+以下 `Training`、`FitChannel` 和 `Panel` 描述内存接口，可供单独接入。正式入口采用可恢复的磁盘记录。`bbob_runner/session.py` 保存先验、步骤和选版，`native.py` 与 `trials.py` 管理原生查询，`driver.py` 先登记所有单元再统一封存，`audit.py` 逐题复核。跨组题面、方法摘要、评分和 Test 登记使用本目录的 `prompts`、`handoff`、`metrics` 与 `records`。命令见[执行指南](../bbob_runner/README.md)。
+
 ## 训练端
 
 1. 客户端绑定基础模型、公共工具和隔离工作区，记录实际模型。为本次训练建立 `Training(slot, model)`。发公共任务文字和正常工具说明。第一次开放 Fit 或 Dev 前调用 `prior(files)`，保留 M0 的原件和时间。`files` 是相对路径到原始字节的映射，主机负责编码。保存动作不能触发查询。没有收到原件就记缺失，不用后来版本补写。
