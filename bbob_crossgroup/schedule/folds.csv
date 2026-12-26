@@ -1,0 +1,6 @@
+﻿fold,fit_groups,fit_functions,fit_per_dimension,dev_groups,dev_functions,dev_per_dimension,test_groups,test_functions,test_per_dimension
+1,G3 G4 G5,f10 f11 f12 f13 f14 f15 f16 f17 f18 f19 f20 f21 f22 f23 f24,90,G2,f06 f07 f08 f09,16,G1,f01 f02 f03 f04 f05,25
+2,G1 G4 G5,f01 f02 f03 f04 f05 f15 f16 f17 f18 f19 f20 f21 f22 f23 f24,90,G3,f10 f11 f12 f13 f14,20,G2,f06 f07 f08 f09,20
+3,G1 G2 G5,f01 f02 f03 f04 f05 f06 f07 f08 f09 f20 f21 f22 f23 f24,84,G4,f15 f16 f17 f18 f19,20,G3,f10 f11 f12 f13 f14,25
+4,G1 G2 G3,f01 f02 f03 f04 f05 f06 f07 f08 f09 f10 f11 f12 f13 f14,84,G5,f20 f21 f22 f23 f24,20,G4,f15 f16 f17 f18 f19,25
+5,G2 G3 G4,f06 f07 f08 f09 f10 f11 f12 f13 f14 f15 f16 f17 f18 f19,84,G1,f01 f02 f03 f04 f05,20,G5,f20 f21 f22 f23 f24,25

@@ -1,0 +1,47 @@
+{
+  "protocol": "bbob-crossgroup-2026-12-26",
+  "source_ids": 2160,
+  "units": 30,
+  "training_slots": 270,
+  "per_cli_repeat": {
+    "fit": {
+      "unique": 864,
+      "uses": 2592,
+      "max_fe": 3456000
+    },
+    "dev": {
+      "unique": 576,
+      "uses": 576,
+      "max_fe": 768000
+    },
+    "test": {
+      "unique": 720,
+      "uses": 720,
+      "max_fe": 960000
+    }
+  },
+  "test_programs": 810,
+  "test_case_slots": 19440,
+  "three_way_pairs": 6480,
+  "client_labels": [
+    "claude",
+    "codex",
+    "dsh"
+  ],
+  "repeats": [
+    1,
+    2,
+    3
+  ],
+  "full_schedule_fe": {
+    "fit_ceiling": 31104000,
+    "test_all_arms_ceiling": 25920000,
+    "outside_dev_ceiling": 57024000,
+    "dev_optional_single_round_scale": 6912000,
+    "including_dev_ceiling": null
+  },
+  "dev_request_limit": null,
+  "dev_counts": "one complete application per unit for scale only",
+  "test_counts": "one arm for per_cli_repeat",
+  "execution_enabled": false
+}
